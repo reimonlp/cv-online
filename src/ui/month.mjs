@@ -1,10 +1,7 @@
 // The timetable of Curso Inicial's page: the visitor types a group, or passes to the other division, and what the page says
 // of it is worked out again (core/timetable). Nothing is stored, and nothing leaves the browser.
-import { groupName, otherDivision, parseGroup } from '../core/timetable.mjs';
+import { fitName, groupName, otherDivision, parseGroup, sheetOf, typedName } from '../core/timetable.mjs';
 import { COURSE_PARTS, onPageShow, swapText, wrongGroup } from './project.mjs';
-
-// The longest name, "M20B": what the field takes, not counting the spaces around it.
-const LONGEST = 4;
 
 // The days that change arrive one after the other, as the app walked the course.
 function markMoved(before, after) {
@@ -16,13 +13,12 @@ function markMoved(before, after) {
   });
 }
 
-// `maxlength` would count the spaces around a pasted name. As with it, what does not fit is what was just written.
+// `maxlength` would count the spaces around a pasted name: the page cuts what does not fit.
 function cutToLongest(field) {
-  if (field.value.trim().length <= LONGEST) return;
-  const [written, rest] = [field.value.slice(0, field.selectionStart).trimStart(), field.value.slice(field.selectionStart).trimEnd()];
-  const kept = written.slice(0, Math.max(0, LONGEST - rest.length));
-  field.value = (kept + rest).slice(0, LONGEST);
-  field.setSelectionRange(kept.length, kept.length);
+  const { text, caret } = fitName(field.value, field.selectionStart);
+  if (text === field.value) return;
+  field.value = text;
+  field.setSelectionRange(caret, caret);
 }
 
 // The group in view, kept when the page is drawn again in the other language.
@@ -33,17 +29,18 @@ export function enableMonth(document, page, language) {
   if (!ask) return;
   const find = (role) => ask.querySelector(`[data-role="${role}"]`);
   const field = ask.querySelector('input');
-  group ??= page.first;
+  group ??= page.first.group;
 
   const write = (shown) => { field.value = groupName(shown); };
   const draw = (moving) => {
+    const sheet = sheetOf(group);
     for (const [part, drawPart] of Object.entries(COURSE_PARTS)) {
       const before = document.querySelector(`[data-part="${part}"]`);
-      const after = drawPart(document, page, group, language);
+      const after = drawPart(document, page, sheet, language);
       if (moving && part === 'month') markMoved(before, after);
       before.replaceWith(after);
     }
-    find('swap').textContent = swapText(page, group, language);
+    find('swap').textContent = swapText(page, sheet, language);
   };
   const isWrong = () => field.getAttribute('aria-invalid') === 'true';
   const say = (wrong) => {
@@ -66,7 +63,7 @@ export function enableMonth(document, page, language) {
   // What was typed is judged when the visitor is done with it; a group that exists shows its month at once.
   // Returns whether the field ends up holding the group in view.
   const judge = () => {
-    const typed = field.value.trim().toUpperCase();
+    const typed = typedName(field.value);
     const next = typed ? parseGroup(typed) : group;
     if (next) {
       write(next);
@@ -106,13 +103,13 @@ export function enableMonth(document, page, language) {
   // Nothing of the group outlives the visit (R53): Back brings the whole page as it was left.
   onPageShow(document, ({ persisted }) => {
     if (!persisted) return;
-    group = page.first;
+    group = page.first.group;
     write(group);
     say('');
     draw(false);
     find('announced').textContent = '';
   });
-  if (group !== page.first) {
+  if (group !== page.first.group) {
     write(group);
     draw(false);
   }

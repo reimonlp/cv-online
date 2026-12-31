@@ -4,7 +4,6 @@
 import { ROOT } from '../core/addresses.mjs';
 import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel, pesos } from '../core/panels.mjs';
-import { codeOf, courseGrid, groupName, monthOf, otherDivision, sharedBy, turnsOf } from '../core/timetable.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
 
@@ -470,67 +469,60 @@ const weekdayHead = (document, page, language) =>
   h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language]))));
 
 // The month of a group: a table of five weeks by five weekdays, each class with its time and how it is given.
-const courseMonth = (document, page, group, language) => h(document, 'div', { class: 'ci-sheet', 'data-part': 'month' },
+const courseMonth = (document, page, { name, shared: [first, last], month }, language) => h(document, 'div', { class: 'ci-sheet', 'data-part': 'month' },
   h(document, 'div', { class: 'ci-sheet-head' },
-    h(document, 'h2', { id: 'mes-title' }, filled(page.month.title[language], { group: groupName(group) })),
-    h(document, 'p', {}, filled(page.month.shared[language], { first: sharedBy(group)[0], last: sharedBy(group)[1] }))),
+    h(document, 'h2', { id: 'mes-title' }, filled(page.month.title[language], { group: name })),
+    h(document, 'p', {}, filled(page.month.shared[language], { first, last }))),
   h(document, 'table', { class: 'ci-month', 'aria-labelledby': 'mes-title' },
     weekdayHead(document, page, language),
-    h(document, 'tbody', {}, monthOf(group).map((days) => h(document, 'tr', {}, days.map((day) => h(document, 'td', {},
+    h(document, 'tbody', {}, month.map((days) => h(document, 'tr', {}, days.map((day) => h(document, 'td', {},
       day && [h(document, 'span', { class: 'ci-date' }, dayName(day, page, language)),
         h(document, 'div', { class: 'ci-classes' }, day.lessons.map((lesson) => monthLesson(document, page, lesson, language)))])))))));
 
 // A practice day in the classroom: its date, the division that is there, with the subjects, and the one on Webex.
-function turnDay(document, page, group, day, language) {
-  const seat = (division, place, mode, ...said) => h(document, 'span', { class: `ci-seat ${place} is-${division}${division === group.division ? ' mine' : ''}` },
+function turnDay(document, page, mine, day, language) {
+  const seat = (division, place, mode, ...said) => h(document, 'span', { class: `ci-seat ${place} is-${division}${division === mine ? ' mine' : ''}` },
     h(document, 'span', { class: 'sr-only' }, `${page.modes[mode][language]}: `),
     h(document, 'b', {}, division), ...said);
   return h(document, 'li', {},
     h(document, 'span', { class: 'ci-when' }, `${page.weekdays[day.weekday][language].slice(0, 3)} ${dayName(day, page, language)}`),
     seat(day.inRoom, 'in', 'room', ' ', h(document, 'small', {}, day.subjects.join(' '))),
-    seat(day.inRoom === 'A' ? 'B' : 'A', 'out', 'webex'));
+    seat(day.onWebex, 'out', 'webex'));
 }
 
 // The classroom through the course: one division in it each day, the other on Webex, on its own side.
-const courseTurns = (document, page, group, language) => {
+const courseTurns = (document, page, { group, name, turns }, language) => {
   const { room } = page;
   const side = (at, said) => h(document, 'span', { class: `at-${at}` }, said);
   const home = (division) => side(division, filled(room.home[language], { division }));
   return h(document, 'div', { class: 'ci-turns', 'data-part': 'turns' },
-    h(document, 'p', { class: 'ci-caption' }, filled(room.caption[language], { group: groupName(group) })),
+    h(document, 'p', { class: 'ci-caption' }, filled(room.caption[language], { group: name })),
     h(document, 'div', { class: 'ci-sides', 'aria-hidden': 'true' }, home('A'), side('room', room.place[language]), home('B')),
-    h(document, 'ol', { class: 'ci-weeks' }, turnsOf(group).map((days, index) => h(document, 'li', { style: `--days:${days.length}` },
+    h(document, 'ol', { class: 'ci-weeks' }, turns.map((days, index) => h(document, 'li', { style: `--days:${days.length}` },
       h(document, 'h3', {}, filled(room.week[language], { week: index + 1 })),
-      h(document, 'ol', {}, days.map((day) => turnDay(document, page, group, day, language)))))));
+      h(document, 'ol', {}, days.map((day) => turnDay(document, page, group.division, day, language)))))));
 };
 
 // The weekly grid of the whole course, as on paper, with the visitor's classes under a highlighter.
-// Where a division follows a class of the grid: a practice is one's turn in the classroom, or each's every other week.
-const seatOf = (turn, division) => {
-  if (turn === 'weekly') return 'weekly';
-  return turn === division ? 'room' : 'webex';
-};
 // The marks of a practice, one for each division.
-const turnMarks = (document, page, turn, language) => h(document, 'span', { class: 'ci-turn' }, ['A', 'B'].map((division) => {
-  const seat = seatOf(turn, division);
-  return h(document, 'i', { class: seat }, division, h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[seat][language]} `));
-}));
+const turnMarks = (document, page, seats, language) => h(document, 'span', { class: 'ci-turn' }, Object.entries(seats).map(([division, seat]) =>
+  h(document, 'i', { class: seat }, division, h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[seat][language]} `))));
 const gridLine = (document, page, line, language) => {
   const [first, last] = line.numbers;
   return h(document, 'p', { class: line.mine ? 'ci-line mine' : 'ci-line' },
     h(document, 'b', {}, line.subject), ' ', h(document, 'span', {}, `${first}–${last}`), ' ',
-    line.lecture ? h(document, 'small', {}, page.lecture[language]) : turnMarks(document, page, line.turn, language));
+    line.lecture ? h(document, 'small', {}, page.lecture[language]) : turnMarks(document, page, line.seats, language));
 };
 const hours = ([from, to], page, language) => `${from} ${page.until[language]} ${to}`;
-const courseTable = (document, page, group, language) => {
+const courseTable = (document, page, { name, grid: bands }, language) => {
   const { grid } = page;
   return h(document, 'div', { class: 'ci-paper', 'data-part': 'grid' },
-    h(document, 'p', { class: 'ci-lead' }, filled(grid.lead[language], { group: groupName(group) })),
+    h(document, 'p', { class: 'ci-lead' }, filled(grid.lead[language], { group: name })),
     h(document, 'p', { class: 'ci-key', 'aria-hidden': 'true' },
       ['room', 'webex', 'weekly'].map((state) => h(document, 'span', {}, h(document, 'i', { class: state }, 'A'), ' ', grid.key[state][language]))),
     h(document, 'table', { class: 'ci-grid', 'aria-label': grid.caption[language] },
       weekdayHead(document, page, language),
-      courseGrid(group).map((slot) => h(document, 'tbody', {},
+      bands.map((slot) => h(document, 'tbody', {},
         h(document, 'tr', {}, h(document, 'th', { colspan: 5, scope: 'rowgroup' },
           h(document, 'b', {}, grid.shifts[slot.shift][language]), ' ',
           `${grid.practices[language]} ${hours(slot.practice, page, language)}, ${grid.lectures[language]} ${hours(slot.lecture, page, language)}`)),
@@ -538,24 +530,24 @@ const courseTable = (document, page, group, language) => {
 };
 
 // The group as the app read it: four bits, each under what it stands for, and what the app did with them.
-const courseCode = (document, page, group, language) => {
-  const { bits, code, numbers: [first, last] } = codeOf(group);
+const courseCode = (document, page, { group, code: { bits, code, numbers: [first, last] } }, language) => {
   const said = Object.values(page.code.parts).map((text) => filled(text[language], { shift: group.shift, division: group.division, first, last }));
   return h(document, 'div', { class: 'ci-code', 'data-part': 'code' },
     h(document, 'dl', { class: 'ci-bits' }, bits.map((bit, index) => h(document, 'div', {}, h(document, 'dt', {}, said[index]), h(document, 'dd', {}, bit)))),
     h(document, 'div', {}, page.code.texts.map((text) => h(document, 'p', { class: 'ci-lead' }, withCode(document, filled(text[language], { code }))))));
 };
 
-// What the page says of a group, by part: the page is drawn with the first one, and ui/month draws whichever the visitor types.
+// What the page says of a group, by part, each drawn from its sheet (core/timetable): the page is drawn with the first one, and
+// ui/month draws whichever the visitor types.
 export const COURSE_PARTS = { month: courseMonth, turns: courseTurns, grid: courseTable, code: courseCode };
-export const swapText = (page, group, language) => filled(page.ask.swap[language], { division: otherDivision(group).division });
+export const swapText = (page, { other }, language) => filled(page.ask.swap[language], { division: other });
 export const wrongGroup = (page, group, language) => filled(page.ask.wrong[language], { group });
 
 // The field answers only once ui/month enables it, as the button does.
 const courseAsk = (document, page, language) => h(document, 'form', { class: 'ci-ask', 'data-role': 'ask', novalidate: true },
   h(document, 'label', { for: 'comision' }, page.ask.label[language]),
   h(document, 'div', { class: 'ci-strip' },
-    h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: groupName(page.first), size: 4, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),
+    h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: page.first.name, size: page.first.longest, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),
   h(document, 'p', { id: 'comision-hint', 'data-role': 'hint' }, page.ask.hint[language]),
   h(document, 'button', { type: 'button', class: 'btn outline', 'data-role': 'swap', disabled: true }, swapText(page, page.first, language)),
   h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' }));

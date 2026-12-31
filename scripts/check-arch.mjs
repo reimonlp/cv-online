@@ -74,15 +74,17 @@ for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar'], [
   if (keeps) throw new Error(`${own} uses ${keeps[1]}: what the visitor does there is neither stored nor sent`);
 }
 
-// The rules of the row and of the costing reach the browser with what uses them: the layouts, which every project page loads,
-// do not import them. The costing also works out the data of its page.
-for (const [rules, own] of [['chore', 'chore'], ['costing', 'prices']]) {
+// The rules of the row, the costing and the timetable reach the browser with what uses them: the layouts, which every project
+// page loads, do not import them. The costing and the timetable also work out the data of their pages.
+for (const [rules, own] of [['chore', 'chore'], ['costing', 'prices'], ['timetable', 'month']]) {
   for (const file of browserFiles.filter((name) => name !== `${uiDir}/${own}.mjs`)) {
     if (new RegExp(`from '[^']*/core/${rules}\\.mjs'`).test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports core/${rules}.mjs: it loads with ui/${own}.mjs alone`);
   }
 }
-const costed = coreFiles.filter((file) => /from '\.\/costing\.mjs'/.test(readFileSync(file, 'utf8')));
-if (costed.join() !== `${coreDir}/page-pyzza.mjs`) throw new Error(`core/costing.mjs is imported by [${costed}]: its page's data only`);
+for (const [rules, page] of [['costing', 'pyzza'], ['timetable', 'curso-inicial']]) {
+  const importers = coreFiles.filter((file) => readFileSync(file, 'utf8').includes(`from './${rules}.mjs'`));
+  if (importers.join() !== `${coreDir}/page-${page}.mjs`) throw new Error(`core/${rules}.mjs is imported by [${importers}]: its page's data only`);
+}
 
 // The core names the pictures (IMAGES, and the data of panels and pages); the UI draws the ones it is handed. A module
 // or a stylesheet of the UI that names one would keep drawing it after the core had moved to another file.

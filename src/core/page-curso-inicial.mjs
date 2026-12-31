@@ -1,7 +1,7 @@
 // The data of the project page served at `curso-inicial/`, in both languages. The browser loads this module on that page only.
 import { contactCall, fromPanel, windowCapture } from './page-parts.mjs';
 import { panel, t, tech } from './panels.mjs';
-import { FIRST_GROUP } from './timetable.mjs';
+import { FIRST_GROUP, LONGEST_NAME, sheetOf } from './timetable.mjs';
 
 // The Curso Inicial page, the case of the web app that published the 2022 intake timetables.
 // It does what the app did: the visitor types a group and sees its month, worked out by core/timetable. It gives no usage
@@ -23,7 +23,8 @@ function cursoInicialPage() {
       'En 2022, el ingreso a la Facultad de Informática volvió al aula a medias: la otra mitad seguía por Webex. Hice la aplicación que le mostraba a cada ingresante su mes con solo escribir su comisión.',
       "In 2022, the School of Computer Science's intake went back to the classroom only halfway: the other half followed on Webex. I built the app that showed every incoming student their month from nothing but their group."
     ),
-    first: FIRST_GROUP,
+    // What the page says on arrival, and what the field takes; ui/month works out the sheet of any other group.
+    first: { ...sheetOf(FIRST_GROUP), longest: LONGEST_NAME },
     weekdays: [t('Lunes', 'Monday'), t('Martes', 'Tuesday'), t('Miércoles', 'Wednesday'), t('Jueves', 'Thursday'), t('Viernes', 'Friday')],
     months: { 2: t('feb', 'Feb'), 3: t('mar', 'Mar') },
     modes: { room: t('En el aula', 'In the classroom'), webex: t('Por Webex', 'On Webex') },

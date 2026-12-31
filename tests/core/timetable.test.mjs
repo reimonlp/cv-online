@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIRST_GROUP, SLOTS, WEEKDAYS, WEEKS, codeOf, courseGrid, groupName, monthOf, otherDivision, parseGroup, sharedBy, turnsOf } from '../../src/core/timetable.mjs';
+import { FIRST_GROUP, codeOf, courseGrid, groupName, monthOf, otherDivision, parseGroup, sharedBy, turnsOf } from '../../src/core/timetable.mjs';
 
 // R53 "Curso Inicial group names", "course", "hours", "week", "grid" and "bits": every value here is the spec's, or worked out by
 // hand from its tables, never read from the code.
@@ -86,18 +86,21 @@ test('R53 (S8, S12): the 80 names give 16 timetables, five names each', () => {
 });
 
 test('R53 (S9): the course runs from Tuesday 1 February to Friday 4 March 2022, five weeks of Monday to Friday, with no 31 January', () => {
-  assert.deepEqual(WEEKDAYS, [0, 1, 2, 3, 4]);
-  assert.deepEqual(WEEKS.map((days) => days.map((day) => day && `${day.day}/${day.month}`)), DATES);
-  WEEKS.forEach((days, week) => days.forEach((day, weekday) => {
+  const weeks = monthOf(FIRST_GROUP);
+  assert.deepEqual(weeks.map((days) => days.map((day) => day && `${day.day}/${day.month}`)), DATES);
+  weeks.forEach((days, week) => days.forEach((day, weekday) => {
     if (!day) return;
     assert.deepEqual([day.week, day.weekday], [week, weekday]);
     assert.equal(new Date(Date.UTC(2022, day.month - 1, day.day)).getUTCDay(), weekday + 1, `${day.day}/${day.month}/2022 falls on its weekday`);
   }));
 });
 
+// The four bands of a week: each time of each shift with its hours.
+const bandsOf = (group) => courseGrid(group).map(({ shift, practice, lecture }) => [shift, practice.join('-'), lecture.join('-')]);
+const BANDS = ['M', 'T'].flatMap((shift) => [0, 1].map((time) => [shift, HOURS[shift].practice[time], HOURS[shift].lecture[time]]));
+
 test('R53 (S10): each shift has two times, and a lecture keeps hours of its own', () => {
-  assert.deepEqual(SLOTS.map(({ shift, practice, lecture }) => [shift, practice.join('-'), lecture.join('-')]),
-    ['M', 'T'].flatMap((shift) => [0, 1].map((time) => [shift, HOURS[shift].practice[time], HOURS[shift].lecture[time]])));
+  assert.deepEqual(bandsOf(FIRST_GROUP), BANDS);
 });
 
 test('R53 (S11): the first week of M7A', () => {
@@ -170,7 +173,7 @@ const readGrid = (group) => courseGrid(group).map(({ days }) => days.map((lines)
 test('R53 (S19): the grid has a band for each time of each shift with its hours, and the same lines in the morning and in the afternoon, whatever the group', () => {
   for (const group of NAMES) {
     assert.deepEqual(readGrid(group), [...GRID, ...GRID], groupName(group));
-    assert.deepEqual(courseGrid(group).map(({ shift, practice, lecture }) => [shift, practice, lecture]), SLOTS.map(({ shift, practice, lecture }) => [shift, practice, lecture]));
+    assert.deepEqual(bandsOf(group), BANDS);
   }
 });
 

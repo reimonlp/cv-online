@@ -551,7 +551,8 @@ test('R53, R48 (S1, S33): its data is what every page takes from its panel and i
 });
 
 test('R53 (S8, S13, S14): it opens with M7A; the field has its label, its help and the message for a name that does not exist, and the button the other division', () => {
-  assert.deepEqual(course.first, { shift: 'M', number: 7, division: 'A' });
+  assert.deepEqual(course.first.group, { shift: 'M', number: 7, division: 'A' });
+  assert.deepEqual([course.first.name, course.first.other, course.first.longest], ['M7A', 'B', 4]);
   assert.deepEqual(course.ask, {
     label: both('Escribí tu comisión', 'Type your group'),
     hint: both('Mañana o tarde (M o T), 1 a 20, división A o B.', 'Morning or afternoon (M or T), 1 to 20, division A or B.'),

@@ -8,6 +8,7 @@ import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { FRESH, choreTexts, hourOf, nextChore, returnDate } from '../../src/core/chore.mjs';
+import { LONGEST_NAME, fitName, groupName, monthOf, otherDivision, parseGroup, sheetOf, typedName } from '../../src/core/timetable.mjs';
 import { webpSize } from '../../acceptance/steps/photo-files.ts';
 import { hasSections, sectionsOf } from './sections.mjs';
 
@@ -1042,4 +1043,112 @@ test('property: what the menu says of some prices counts the pizzas whose price 
     assert.equal(says, expected, JSON.stringify(prices));
   }
   assert.deepEqual([...said].sort(), Object.keys(projectPage('pyzza').prices.says).sort(), 'every sentence of the page is reached');
+});
+
+// ---------- R53: the timetable of Curso Inicial ----------
+
+// What holds for any name, beside the tables of R53 that tests/core/timetable.test.mjs reads one by one.
+const GROUPS = ['M', 'T'].flatMap((shift) => Array.from({ length: 20 }, (_, index) => ['A', 'B'].map((division) => ({ shift, number: index + 1, division }))).flat());
+const written = (next, alphabet, longest) => Array.from({ length: Math.floor(next() * (longest + 1)) }, () => alphabet[Math.floor(next() * alphabet.length)]).join('');
+// The classes of a month, each with its day.
+const classesOf = (group) => monthOf(group).flat().filter(Boolean).flatMap(({ lessons, ...day }) => lessons.map((lesson) => ({ ...day, ...lesson })));
+
+test('property: whatever is typed, it names no group or one of them, the one its full name names too, written as typed but for capitals, spaces around and a leading zero (R53)', () => {
+  const next = random(53);
+  let named = 0;
+  for (let i = 0; i < 20000; i += 1) {
+    const [shift, digits, division] = [written(next, ['M', 'm', 'T', 't', 'X', ''], 1), written(next, [...'0123456789', ' '], 3), written(next, [...'AaBbC'], 1)];
+    const typed = `${written(next, [' ', '\t', '\n'], 2)}${shift}${digits}${division}${written(next, [' ', '\u00a0', 'M'], 1)}`;
+    const group = parseGroup(typed);
+    if (!group) continue;
+    named += 1;
+    assert.ok(GROUPS.some((other) => groupName(other) === groupName(group)), typed);
+    assert.deepEqual(parseGroup(groupName(group)), group, typed);
+    assert.equal(typedName(typed).replace(/^([MT])0/, '$1'), groupName(group), JSON.stringify(typed));
+    assert.equal(typedName(typedName(typed)), typedName(typed));
+  }
+  assert.ok(named > 500, `only ${named} of the texts named a group`);
+});
+
+test('property: what the field keeps of any text fits a name, cuts only what stands before the caret while the rest fits, and fitting it again changes nothing (R53)', () => {
+  assert.equal(Math.max(...GROUPS.map((group) => groupName(group).length)), LONGEST_NAME);
+  const next = random(4);
+  for (let i = 0; i < 5000; i += 1) {
+    const text = written(next, [' ', ' ', 'M', 'm', '2', '0', 'B', 'x'], 10);
+    const caret = Math.floor(next() * (text.length + 1));
+    const fit = fitName(text, caret);
+    const where = `${JSON.stringify(text)} at ${caret}`;
+    assert.ok(fit.text.trim().length <= LONGEST_NAME, where);
+    assert.ok(fit.caret >= 0 && fit.caret <= fit.text.length, where);
+    assert.deepEqual(fitName(fit.text, fit.caret), fit, where);
+    if (text.trim().length <= LONGEST_NAME) assert.deepEqual(fit, { text, caret }, where);
+    else {
+      const [before, after] = [text.slice(0, caret).trimStart(), text.slice(caret).trimEnd()];
+      assert.ok(before.startsWith(fit.text.slice(0, fit.caret)), where);
+      assert.equal(fit.text.slice(fit.caret), after.slice(0, LONGEST_NAME), where);
+    }
+  }
+});
+
+test('property: the two divisions of a name have the same classes at the same hours and are never in the classroom together: in each practice one of them is, in a lecture neither (R53)', () => {
+  const timed = ({ inRoom, ...lesson }) => lesson;
+  for (const group of GROUPS) {
+    const [mine, theirs] = [classesOf(group), classesOf(otherDivision(group))];
+    assert.deepEqual(theirs.map(timed), mine.map(timed), groupName(group));
+    mine.forEach((lesson, index) => assert.equal(Number(lesson.inRoom) + Number(theirs[index].inRoom), lesson.lecture ? 0 : 1, `${groupName(group)}: ${lesson.day}/${lesson.month} ${lesson.subject}`));
+  }
+});
+
+test('property: the classroom, the grid and the month of a sheet say the same of any name: its days of practice, and every class of the month a highlighted line under its weekday and time, with its division\'s place (R53)', () => {
+  for (const group of GROUPS) {
+    const { name, month, turns, grid } = sheetOf(group);
+    const days = month.map((week) => week.filter((day) => day && day.lessons.some(({ lecture }) => !lecture)));
+    assert.deepEqual(turns.map((week) => week.map(({ day, inRoom, onWebex, subjects }) => [day, [inRoom, onWebex].sort().join(''), inRoom === group.division, subjects])),
+      days.map((week) => week.map(({ day, lessons }) => {
+        const practice = lessons.filter(({ lecture }) => !lecture);
+        return [day, 'AB', practice[0].inRoom, practice.map(({ subject }) => subject)];
+      })), name);
+
+    // A line of the grid as a class of the month would be: under its weekday and at the hours of its band.
+    const mine = grid.flatMap((band) => band.days.flatMap((lines, weekday) => lines.filter((line) => line.mine).map((line) => ({ band, weekday, line }))));
+    const met = new Set();
+    for (const { weekday, subject, lecture, from, to, inRoom } of classesOf(group)) {
+      const found = mine.filter((at) => at.weekday === weekday && at.line.subject === subject && at.line.lecture === lecture
+        && at.band[lecture ? 'lecture' : 'practice'].join() === `${from},${to}`);
+      const where = `${name}: ${subject} on weekday ${weekday} at ${from}`;
+      assert.equal(found.length, 1, where);
+      const [{ line }] = found;
+      met.add(line);
+      if (lecture) assert.equal('seats' in line, false, where);
+      else assert.ok(line.seats[group.division] === 'weekly' || line.seats[group.division] === (inRoom ? 'room' : 'webex'), where);
+    }
+    assert.equal(met.size, mine.length, `${name}: a highlighted line that the month never gives`);
+    for (const { seats } of grid.flatMap((band) => band.days.flat()).filter((line) => !line.lecture)) {
+      assert.ok(['room,webex', 'webex,room', 'weekly,weekly'].includes(`${seats.A},${seats.B}`), name);
+    }
+  }
+});
+
+test('property: a sheet is worked out anew each time: writing over one changes no other (R53)', () => {
+  for (const group of GROUPS) {
+    const before = JSON.stringify(sheetOf(group));
+    const spoilt = sheetOf({ ...group });
+    for (const day of [...spoilt.month.flat(), ...spoilt.turns.flat()].filter(Boolean)) Object.assign(day, { day: 0, month: 0 });
+    for (const band of spoilt.grid) for (const list of [band.practice, band.lecture, ...band.days]) list.length = 0;
+    spoilt.code.bits.length = 0;
+    assert.equal(JSON.stringify(sheetOf(group)), before, groupName(group));
+  }
+});
+
+test('property: the page names, in both languages, every subject, shift, month and place its sheets can hold (R53)', () => {
+  const page = projectPage('curso-inicial');
+  for (const group of GROUPS) {
+    const { month, grid } = sheetOf(group);
+    for (const day of month.flat().filter(Boolean)) assert.ok(page.months[day.month], `month ${day.month}`);
+    for (const { subject } of classesOf(group)) assert.ok(page.subjects.some(({ id }) => id === subject), subject);
+    for (const band of grid) {
+      assert.ok(page.grid.shifts[band.shift], band.shift);
+      for (const line of band.days.flat()) for (const seat of Object.values(line.seats ?? {})) assert.ok(page.grid.key[seat], seat);
+    }
+  }
 });
