@@ -2,7 +2,7 @@
 
 The Curso Inicial project page (R53) is redesigned from its content: it does what the app did. A visitor types a group and sees its month, and the rest of the page explains where that month comes from. It leaves the five numbered weeks, the figures, the steps and the cards.
 
-The sample of the design gate is commit `1d7dc8c` of branch `feat/curso-page-flow` (worktree `../cv-worktrees/curso-page`), approved on 2026-12-31 and not on master: read it there. It is merged into the roles' branch after the scenarios are approved and before core (`docs/pipeline/design-gate.md` step 6). Its texts are in `src/core/page-curso-inicial.mjs`, the rules of the timetable in `src/core/timetable.mjs`, its behaviour in `src/ui/month.mjs`.
+The sample of the design gate is commit `1d7dc8c`, with the correction of D41 in `a914e9e`, of branch `feat/curso-page-flow` (worktree `../cv-worktrees/curso-page`), approved on 2026-12-31 and not on master: read it there. It is merged into the roles' branch after the scenarios are approved and before core (`docs/pipeline/design-gate.md` step 6). Its texts are in `src/core/page-curso-inicial.mjs`, the rules of the timetable in `src/core/timetable.mjs`, its behaviour in `src/ui/month.mjs`.
 
 The task it belongs to: `odd/tasks/curso-page.md`.
 
@@ -19,6 +19,7 @@ The group typed on the crimson strip and its month, gold in the classroom and li
 - L1 (2026-12-30): the user, on the pages to redesign from their content: «me encanto lo q hiciste con la pagina de mate tinta disparate, justamente lo q te venia pidiendo q el diseño se adaptara al contenido y no al reves». Curso Inicial was third in the order proposed, after Tareas Hogar and Pyzza!.
 - L2 (2026-12-31): «si, hacé push, borrá la rama y seguí con curso inicial»
 - L3 (2026-12-31): the sample was shown on desktop and phone, told what was not run and that unit tests of the old page are red on the branch; asked whether to approve the design and go on with the pipeline, and whether the full names of the three subjects are right, the user answered, verbatim: «si, aprobado, los nombres están bien, seguí con el pipeline».
+- L4 (2026-12-31): asked about the 16 or 80 groups (Q2), the user chose «Eran 16 comisiones reales» (D41).
 
 ## Decisions
 
@@ -62,12 +63,10 @@ The group typed on the crimson strip and its month, gold in the classroom and li
 - D38 (2026-12-31, analyst): completes D17. No image of the site is left without use: the old page showed the panel's capture and seal, and the new one shows both.
 - D39 (2026-12-31, analyst): completes D4. These also speak of the old page and change with R53. Rules: R8 and R13 (D6), R48 (its opening, which names the pages with colours and typeface of their own and no sections or figures, and "Content as data", with the parts of this page's data), R58 (the "Where the rest went" row: the technologies of the chips, in the part of the app itself), R59 (the shared elements, without the ghost "16" and with the window becoming the month, and the list of what fades, where the figures band and the weeks give way to the pitch, the field, the button, the classroom, the grid, the four bits and the app's window), §5 (a row for the group in view), §6 ("Project pages") and §7 (D32). R7, R17, R20, R25, R37, R43, R60 and §2 hold as they are. The clause of R53 on the panel's button stays word for word.
 - D40 (2026-12-31, analyst): completes D39. Scenarios: `curso-inicial-page` whole; `view-transition` 2 and 3 (without the ghost) and 13 (its comment and its two rows of the figures band and the week row); `first-frame` 6 (a row for this page). `project-page` 51 and the lists of pages of `disparate-page`, `tareas-hogar-page` and `pyzza-page` hold. QA: Flow 40 whole, Flow 11 steps 1 and 2 (the typeface), Flow 12 (a step for the two share cards), Flow 44 (this page leaves its list and step 1), Flow 47 step 3c and Flow 48 step 5.
+- D41 (2026-12-31, usuario): the course had 16 groups. Asked what to do with the two texts that say 16 groups while the new page said 80, the user chose, verbatim: «Eran 16 comisiones reales». The Centro de Estudiantes page and the CV stay as they are, and D22 holds; the page's lead of the grid says "los horarios de las 16 comisiones" / "the timetables of all 16 groups" (sample, `a914e9e`), and D8, D18 and D36 are read with it: the 80 are the names the app's field takes (M1A to T20B), five for each of the 16 timetables. No text of the page counts 80 groups, and the spec calls them names, not groups.
 
 ## Open questions
 
 Q1, on the names of the subjects, is answered by D3.
+- Q2, on the number of groups, is answered by D41.
 
-- Q2 (2026-12-31, analyst): how many groups the other two places say. The approved page says "los 16 horarios de las 80 comisiones", which is what the app's code gives. The Centro de Estudiantes page (R56) says "Los horarios de las 16 comisiones del curso de ingreso" and the CV, in both languages, "los horarios de 16 comisiones". A reader who goes from one to the other finds two numbers. D22 left the CV as it is, without this in view. It does not hold back R53.
-  1. **Correct both (recommended).** Centro: "Los 16 horarios de las 80 comisiones del curso de ingreso, virtual y presencial." / "The 16 timetables of the 80 groups of the intake course, online and on site."; CV: "para publicar los 16 horarios de las 80 comisiones del curso de ingreso" / "that published the 16 timetables of the 80 groups of the intake course". The three say the same; the two PDFs are made again (`npm run build:cv`, `npm run check:cv`) and D22 is corrected. R56, scenario 19 of `centro-estudiantes-page` and Flow 19 change.
-  2. **Correct the Centro page only.** The site agrees with itself; the CV goes on saying 16 groups.
-  3. **Leave both.** Nothing else changes, and the two numbers stay.
