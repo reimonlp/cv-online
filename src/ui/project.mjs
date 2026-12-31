@@ -4,6 +4,7 @@
 import { ROOT } from '../core/addresses.mjs';
 import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel, pesos } from '../core/panels.mjs';
+import { codeOf, courseGrid, groupName, monthOf, otherDivision, sharedBy, turnsOf } from '../core/timetable.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
 
@@ -443,38 +444,136 @@ function centroLayout(document, page, language) {
   ];
 }
 
-// Curso Inicial: the panel's month. The window with the timetable and its round seal stand beside the copy
-// over the panel's ghost "16", as on the panel; the figures read as the calendar's header row, and the story
-// runs as the course's five weeks, each section a week row with its week and date in the gutter.
+// ---------- Curso Inicial: the visitor's group, its month, and the grid the month comes from ----------
+
+const filled = (text, values) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, value), text);
+// How a class is given, as decoration: the words stand beside it.
+const MODE_ICONS = {
+  room: '<svg class="ci-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5 1.5 5v1.5h13V5zM3 7.5h2v5H3zm4 0h2v5H7zm4 0h2v5h-2zM1.5 13.5h13V15h-13z"/></svg>',
+  webex: '<svg class="ci-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1.5 4h9v8h-9zM11.5 7l3-2.2v6.4l-3-2.2z"/></svg>'
+};
+const modeOf = (lesson) => (lesson.inRoom ? 'room' : 'webex');
+const dayName = ({ day, month }, page, language) => (month === 3 || day === 1 ? `${day} ${page.months[month][language]}` : String(day));
+
+const monthLesson = (document, page, lesson, language) => h(document, 'p', { class: `ci-class ${modeOf(lesson)}` },
+  h(document, 'b', {}, lesson.subject), lesson.lecture && [' ', h(document, 'small', {}, page.lecture[language])],
+  h(document, 'span', { class: 'ci-time' }, ' ', lesson.from, h(document, 'span', { class: 'ci-until' }, ` ${page.until[language]} ${lesson.to}`)),
+  svg(document, MODE_ICONS[modeOf(lesson)]),
+  h(document, 'span', { class: 'sr-only' }, ` ${page.modes[modeOf(lesson)][language].toLowerCase()}`));
+
+// The month of a group: a table of five weeks by five weekdays, each class with its time and how it is given.
+const courseMonth = (document, page, group, language) => h(document, 'div', { class: 'ci-sheet', 'data-part': 'month' },
+  h(document, 'div', { class: 'ci-sheet-head' },
+    h(document, 'h2', { id: 'mes-title' }, filled(page.month.title[language], { group: groupName(group) })),
+    h(document, 'p', {}, filled(page.month.shared[language], { first: sharedBy(group)[0], last: sharedBy(group)[1] }))),
+  h(document, 'table', { class: 'ci-month', 'aria-labelledby': 'mes-title' },
+    h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language])))),
+    h(document, 'tbody', {}, monthOf(group).map((days) => h(document, 'tr', {}, days.map((day) => h(document, 'td', {},
+      day && [h(document, 'span', { class: 'ci-date' }, dayName(day, page, language)),
+        h(document, 'div', { class: 'ci-classes' }, day.lessons.map((lesson) => monthLesson(document, page, lesson, language)))])))))));
+
+// The classroom through the course: one division in it each day, the other on Webex, on its own side.
+const courseTurns = (document, page, group, language) => {
+  const { room } = page;
+  const home = (division) => filled(room.home[language], { division });
+  return h(document, 'div', { class: 'ci-turns', 'data-part': 'turns' },
+    h(document, 'p', { class: 'ci-caption' }, filled(room.caption[language], { group: groupName(group) })),
+    h(document, 'div', { class: 'ci-sides', 'aria-hidden': 'true' },
+      ['A', 'room', 'B'].map((side) => h(document, 'span', { class: side === 'room' ? 'at-room' : `at-${side}` }, side === 'room' ? room.place[language] : home(side)))),
+    h(document, 'ol', { class: 'ci-weeks' }, turnsOf(group).map((days, index) => h(document, 'li', { style: `--days:${days.length}` },
+      h(document, 'h3', {}, filled(room.week[language], { week: index + 1 })),
+      h(document, 'ol', {}, days.map((day) => {
+        const away = day.inRoom === 'A' ? 'B' : 'A';
+        const seat = (division, place) => h(document, 'span', { class: `ci-seat ${place} is-${division}${division === group.division ? ' mine' : ''}` },
+          h(document, 'span', { class: 'sr-only' }, place === 'in' ? `${page.modes.room[language]}: ` : `${page.modes.webex[language]}: `),
+          h(document, 'b', {}, division), place === 'in' && [' ', h(document, 'small', {}, day.subjects.join(' '))]);
+        return h(document, 'li', {},
+          h(document, 'span', { class: 'ci-when' }, `${page.weekdays[day.weekday][language].slice(0, 3)} ${dayName(day, page, language)}`),
+          seat(day.inRoom, 'in'), seat(away, 'out'));
+      }))))));
+};
+
+// The weekly grid of the whole course, as on paper, with the visitor's classes under a highlighter.
+const gridLine = (document, page, line, language) => {
+  const { key } = page.grid;
+  const [first, last] = line.numbers;
+  const turn = { A: ['A', 'B'], B: ['B', 'A'] }[line.turn];
+  return h(document, 'p', { class: line.mine ? 'ci-line mine' : 'ci-line' },
+    h(document, 'b', {}, line.subject), ' ', h(document, 'span', {}, `${first}–${last}`), ' ',
+    line.lecture ? h(document, 'small', {}, page.lecture[language])
+      : h(document, 'span', { class: 'ci-turn' }, ['A', 'B'].map((division) => {
+        const state = turn ? (turn[0] === division ? 'room' : 'webex') : 'weekly';
+        return h(document, 'i', { class: state, title: key[state][language] }, division, h(document, 'span', { class: 'sr-only' }, ` ${key[state][language]} `));
+      })));
+};
+const hours = ([from, to], page, language) => `${from} ${page.until[language]} ${to}`;
+const courseTable = (document, page, group, language) => {
+  const { grid } = page;
+  return h(document, 'div', { class: 'ci-paper', 'data-part': 'grid' },
+    h(document, 'p', { class: 'ci-lead' }, filled(grid.lead[language], { group: groupName(group) })),
+    h(document, 'p', { class: 'ci-key', 'aria-hidden': 'true' },
+      ['room', 'webex', 'weekly'].map((state) => h(document, 'span', {}, h(document, 'i', { class: state }, 'A'), ' ', grid.key[state][language]))),
+    h(document, 'table', { class: 'ci-grid', 'aria-label': grid.caption[language] },
+      h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language])))),
+      courseGrid(group).map((slot) => h(document, 'tbody', {},
+        h(document, 'tr', {}, h(document, 'th', { colspan: 5, scope: 'rowgroup' },
+          h(document, 'b', {}, grid.shifts[slot.shift][language]), ' ',
+          `${grid.practices[language]} ${hours(slot.practice, page, language)}, ${grid.lectures[language]} ${hours(slot.lecture, page, language)}`)),
+        h(document, 'tr', {}, slot.days.map((lines) => h(document, 'td', {}, lines.map((line) => gridLine(document, page, line, language)))))))));
+};
+
+// The group as the app read it: four bits, each under what it stands for, and what the app did with them.
+const courseCode = (document, page, group, language) => {
+  const { bits, code, numbers: [first, last] } = codeOf(group);
+  const said = Object.values(page.code.parts).map((text) => filled(text[language], { shift: group.shift, division: group.division, first, last }));
+  return h(document, 'div', { class: 'ci-code', 'data-part': 'code' },
+    h(document, 'dl', { class: 'ci-bits' }, bits.map((bit, index) => h(document, 'div', {}, h(document, 'dt', {}, said[index]), h(document, 'dd', {}, bit)))),
+    h(document, 'div', {}, page.code.texts.map((text) => h(document, 'p', { class: 'ci-lead' }, withCode(document, filled(text[language], { code }))))));
+};
+
+// What the page says of a group, by part: the page is drawn with the first one, and ui/month draws whichever the visitor types.
+export const COURSE_PARTS = { month: courseMonth, turns: courseTurns, grid: courseTable, code: courseCode };
+export const swapText = (page, group, language) => filled(page.ask.swap[language], { division: otherDivision(group).division });
+export const wrongGroup = (page, group, language) => filled(page.ask.wrong[language], { group });
+
+// The field answers only once ui/month enables it, as the button does.
+const courseAsk = (document, page, language) => h(document, 'form', { class: 'ci-ask', 'data-role': 'ask', novalidate: true },
+  h(document, 'label', { for: 'comision' }, page.ask.label[language]),
+  h(document, 'div', { class: 'ci-strip' },
+    h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: groupName(page.first), maxlength: 4, size: 4, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),
+  h(document, 'p', { id: 'comision-hint', 'data-role': 'hint' }, page.ask.hint[language]),
+  h(document, 'button', { type: 'button', class: 'btn outline', 'data-role': 'swap', disabled: true }, swapText(page, page.first, language)),
+  h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' }));
+
 function cursoLayout(document, page, language) {
   const { seal } = panel('curso-inicial');
-  const problem = sectionOf(page, 'problem');
-  const advisor = sectionOf(page, 'advisor');
-  const gates = sectionOf(page, 'gates');
-  const flow = sectionOf(page, 'safety');
-  const stack = sectionOf(page, 'stack');
-  const week = (section, className, ...body) => part(document, section, `ci-week ${className}`,
-    h(document, 'p', { class: 'ci-day', 'aria-hidden': 'true' }, h(document, 'b', {}, section.week.label[language]), section.week.date[language]),
-    h(document, 'div', { class: 'ci-cell' }, heading(document, section, language), ...body));
+  const { original } = page;
+  const drawn = (part) => COURSE_PARTS[part](document, page, page.first, language);
+  const section = ({ id, title, lead: said }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
+    h(document, 'div', { class: 'ci-inner' },
+      h(document, 'h2', { id: `${id}-title` }, title[language]),
+      said && className !== 'ci-all' && h(document, 'p', { class: 'ci-lead' }, said[language]), ...children));
   return [
-    h(document, 'span', { class: 'ci-ghost', 'aria-hidden': 'true' }, '16'),
     h(document, 'section', { class: 'ci-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'ci-copy' },
         label(document, page, language, 'kicker'),
-        headline(document, page, language),
+        h(document, 'div', { class: 'ci-name' }, headline(document, page, language), image(document, seal.src, seal.alt[language], { class: 'ci-seal', loading: 'eager' }, SITE)),
         pitch(document, page, language),
-        actions(document, page.actions, language)),
-      h(document, 'figure', { class: 'ci-window' },
-        still(document, page.capture, language, { loading: 'eager' }),
-        image(document, seal.src, seal.alt[language], { class: 'ci-seal' }, SITE))),
-    facts(document, 'ci-header', page.figures, language),
-    h(document, 'div', { class: 'ci-month' },
-      week(problem, 'ci-problem', body(document, problem, language)),
-      week(advisor, 'ci-advisor', steps(document, 'ci-events', advisor.steps, language)),
-      week(gates, 'ci-gates', lead(document, gates, language),
-        titledList(document, 'ul', 'ci-rules', gates.cards, language)),
-      week(flow, 'ci-flow', lead(document, flow, language), titledList(document, 'ol', 'ci-pass', flow.cuts, language)),
-      week(stack, 'ci-stack', ...builtWith(document, stack, language))),
+        courseAsk(document, page, language)),
+      h(document, 'div', { class: 'ci-window' },
+        drawn('month'),
+        h(document, 'p', { class: 'ci-modes', 'aria-hidden': 'true' }, ['room', 'webex'].map((mode) => h(document, 'span', { class: mode }, svg(document, MODE_ICONS[mode]), page.modes[mode][language]))),
+        h(document, 'dl', { class: 'ci-subjects' }, page.subjects.map((subject) => h(document, 'div', {}, h(document, 'dt', {}, subject.id), ' ', h(document, 'dd', {}, subject.name[language])))))),
+    section(page.room, 'ci-room', drawn('turns')),
+    section(page.grid, 'ci-all', drawn('grid')),
+    section(page.code, 'ci-bit', drawn('code')),
+    h(document, 'section', { class: 'ci-original', id: original.id, 'aria-labelledby': `${original.id}-title` },
+      h(document, 'div', { class: 'ci-inner' },
+        h(document, 'div', {},
+          h(document, 'h2', { id: `${original.id}-title` }, original.title[language]),
+          h(document, 'p', { class: 'ci-lead' }, original.text[language]),
+          h(document, 'p', { class: 'ci-with' }, original.chips.map((chip) => chip[language]).join(' · '))),
+        h(document, 'figure', {}, still(document, page.capture, language)))),
     contact(document, page.contact, language)
   ];
 }
