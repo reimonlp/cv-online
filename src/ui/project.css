@@ -1391,6 +1391,8 @@ body.pyzza {
 .pz-dial input { appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, var(--c) var(--at), #ffffff59 var(--at)) center / 100% 6px no-repeat; }
 .pz-dial input:enabled { cursor: grab; }
 .pz-dial input:enabled:active { cursor: grabbing; }
+/* The sentence starts right under the slider: its ring keeps to the control. */
+.pz-dial input:focus-visible { outline-offset: 0; box-shadow: none; }
 .pz-dial input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
 .pz-dial input::-moz-range-thumb { box-sizing: border-box; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
 .pz-says { min-height: 2.7em; margin: 0; font-size: 17px; line-height: 1.35; }
@@ -1435,7 +1437,7 @@ body.pyzza {
   .pz-inner { padding-inline: 40px; }
   .pyzza .topbar { padding-inline: max(40px, 50% - 560px); }
   .pz-hero { padding-inline: 40px; }
-  .pz-served { width: 88vw; margin-left: 18vw; }
+  .pz-served { width: 104vw; margin-left: 18vw; }
   .pz-dial { margin-inline: -40px; padding-inline: 40px; }
 }
 @media (min-width: 960px) {

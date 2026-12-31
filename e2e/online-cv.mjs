@@ -5655,6 +5655,9 @@ flow('Flow 42 — Pyzza! project page', async () => {
   assert.deepEqual([await evaluate(PATH_NAME), await page.language()], [`/${PYZZA}`, 'en']);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  const switched = (await evaluate(`[document.title, document.querySelector('#page').textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+  assert.deepEqual(pageStrings(data).filter((pair) => !later.includes(pair.es) && !switched.includes(pair.es) && pair !== data.description).map(({ es }) => es), [], 'the toggle switches every string');
+  assert.deepEqual(pageStrings(data).filter(({ es, en }) => en.length > 20 && en !== es && switched.includes(en)).map(({ en }) => en), [], 'the toggle leaves no English string');
   await follow('.topbar .back');
   assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#pyzza', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('pyzza').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
@@ -5703,6 +5706,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
     assert.deepEqual(content.title, ['Pyzza!', 'rgb(55, 118, 171)', 'rgb(108, 117, 125)', 1], `${language}: the title is the wordmark, in its two colours, with the slice`);
     assert.deepEqual(content.buttons, [[say(data.actions[0].label), '#contacto', CHEESE], [say(data.actions[1].label), '#cuenta', NO_FILL]], `${language}: the first button filled, the second outlined`);
     assert.deepEqual(content.card, [served.name, served.price, served.when].map(say), `${language}: the card of the pizza`);
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.pz-served img')).borderTopLeftRadius`), '50%', `${language}: the pizza of the hero is drawn round`);
     assert.deepEqual(content.parts, [bill, PRICED, made, contact].map((part) => [part.id, say(part.title)]), `${language}: the parts in order`);
     assert.deepEqual([content.gone, content.broken, content.lead], [0, 0, say(bill.lead)], `${language}: nothing of the shared skeleton, and every image loads`);
     const amounts = ['41,66', '41,26', '23,00', '21,40', '17,50', '11,78', '5,80', '2,96', '1,06', '0,40'].map((amount) => `$${language === 'es' ? amount : amount.replace(',', '.')}`);
@@ -5719,6 +5723,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
     // Step 9: the menu part on arrival, its toppings with the olives the app's menu names.
     assert.deepEqual(await menuNow(), menuOnArrival(language), `${language}: the menu part on arrival`);
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.pz-menu li')].map((dish) => [dish.querySelector('h4').textContent, dish.querySelector('p').textContent])`), PRICED.menu.map((dish) => [say(dish.name), say(dish.toppings)]), `${language}: the eleven pizzas and their toppings`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.pz-menu li')].map((dish) => [...dish.querySelectorAll('img')].filter(${SEEN}).map((image) => image.getAttribute('src').split('/').pop()).join())`), PRICED.menu.map(({ id }) => `pyzza-carta-${id}.webp`), `${language}: each pizza with its own photo`);
     assert.deepEqual([5, 7].map((at) => say(PRICED.menu[at].toppings).endsWith([{ es: 'aceitunas negras', en: 'black olives' }, { es: 'aceitunas verdes', en: 'green olives' }][at === 5 ? 0 : 1][language])), [true, true]);
 
     // Steps 4, 7, 9, 20 and 22: the layout by width, on arrival.
@@ -5733,23 +5738,42 @@ flow('Flow 42 — Pyzza! project page', async () => {
         const pizza = of('.pz-served img'); const card = of('.pz-served .pz-card'); const cards = [...document.querySelectorAll('.pz-cut .pz-card')]; const [costing, list] = [...document.querySelectorAll('#app .browser')].map(of);
         const copy = [...document.querySelectorAll('.pz-copy :is(.kicker, .pitch)')].map(words).concat([...document.querySelectorAll('.pz-copy :is(h1 .slice, h1 .zza, .actions a)')].map(of));
         return { wide: document.documentElement.scrollWidth - innerWidth, past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return !node.closest('.pz-served, .sr-only') && !node.matches('.pz-portion, .pz-portion image') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          round: Math.abs(pizza.width - pizza.height) < .1, off: pizza.right > innerWidth, beside: copy.every((box) => box.right <= pizza.left), below: copy.every((box) => box.bottom <= pizza.top), card: copy.some((box) => over(box, card)),
+          round: Math.abs(pizza.width - pizza.height) < .1, wider: pizza.width > innerWidth, off: pizza.right > innerWidth, beside: copy.every((box) => box.right <= pizza.left), below: copy.every((box) => box.bottom <= pizza.top), card: copy.some((box) => over(box, card)),
           clash: cards.flatMap((one) => cards.filter((other) => other !== one && [...other.childNodes].some((child) => over(words(child), of(one)))).map((other) => one.textContent + ' over ' + other.textContent)),
+          stuck: cards.map((one, at) => { const portion = document.querySelectorAll('.pz-cut .pz-portion')[at]; const box = of(one); const point = new DOMPoint(box.left + box.width / 2, box.top + box.height / 2).matrixTransform(portion.getScreenCTM().inverse()); return portion.querySelector('clipPath path, path.plain').isPointInFill(point); }),
           cut: [beside('.pz-cut', '.pz-slip'), under('#cuenta .pz-lead', '.pz-cut') && under('.pz-cut', '.pz-slip')], menu: [beside('.pz-dial', '.pz-menu'), under('.pz-costs', '.pz-menu')],
           windows: [costing.right <= list.left && Math.abs(costing.height - list.height) < 4, list.top >= costing.bottom], bands: ['#precios', '#contacto'].every((band) => of(band).left <= 0 && of(band).right >= document.documentElement.clientWidth) }; })()`);
       // A portion's photo is cut by its wedge: its own box is wider than what shows, and the crust drawn over it is measured.
       assert.deepEqual([m.wide, m.past, m.bands], [0, [], true], `${at}: no sideways scroll, nothing past the sides but the pizza, the bands from side to side`);
       assert.deepEqual([m.round, m.beside, m.below, m.card], [true, wide, !wide, false], `${at}: the pizza is round, beside the copy with nothing over it or under it, and its card covers no text`);
-      if (!wide) assert.equal(m.off, true, `${at}: the pizza runs off the right edge`);
+      if (!wide) assert.deepEqual([m.wider, m.off], [true, true], `${at}: the pizza is wider than the screen and runs off its right edge`);
+      assert.deepEqual(m.stuck, Array(6).fill(true), `${at}: each card is stuck on its own portion`);
       assert.deepEqual([m.clash, m.cut, m.menu, m.windows], [[], [wide, !wide], [wide, !wide], [wide, !wide]], `${at}: no card over another's words; the cut pizza, the menu and the two windows, beside or under`);
       if (size === '390x844') {
-        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, main button, .pz-supplies label, ${priceSlider}')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.width < 44 || own.height < 44); }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+        await priceAt('flour', 109);
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, main button, .pz-supplies label, ${priceSlider}')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+        await pressReset();
       }
     }
-    // Step 4: nothing of the copy over the pizza at the widths between.
-    for (let width = 960; width <= 1120; width += 5) {
+    // Step 4: nothing of the copy over the pizza at the widths between, up to 1920px; the edges of the screens under 960px.
+    for (const width of [...new Set([960, 1000, 1015, 1024, ...Array.from({ length: 33 }, (_, at) => 960 + 5 * at), ...Array.from({ length: 20 }, (_, at) => 1160 + 40 * at)])]) {
       await viewport(`${width}x900`);
-      assert.ok(await evaluate(`document.querySelector('.pz-copy h1 .zza').getBoundingClientRect().right <= document.querySelector('.pz-served img').getBoundingClientRect().left`), `${width} ${language}: the "!" of the wordmark is off the pizza`);
+      const over = await evaluate(`(() => { const { left } = document.querySelector('.pz-served img').getBoundingClientRect(); return [...document.querySelectorAll('.pz-copy :is(.kicker, .pitch)')].map((node) => { const range = document.createRange(); range.selectNodeContents(node); return [node, range.getBoundingClientRect()]; })
+        .concat([...document.querySelectorAll('.pz-copy :is(h1 .slice, h1 .zza, .actions a)')].map((node) => [node, node.getBoundingClientRect()])).filter(([, box]) => box.right > left).map(([node]) => node.textContent.slice(0, 20)); })()`);
+      assert.deepEqual(over, [], `${width} ${language}: nothing of the copy is over the pizza, the "!" of the wordmark included`);
+    }
+    for (const size of ['719x900', '720x900']) {
+      await viewport(size);
+      assert.ok(await evaluate(`document.querySelector('.pz-served img').getBoundingClientRect().width > innerWidth`), `${size} ${language}: the pizza is wider than the screen`);
+    }
+    // Step 7: beside the bill it stays in view, whole, while the bill goes by.
+    for (const size of ['960x900', '1024x768', '1440x900']) {
+      await viewport(size);
+      for (const share of [.7, 1]) {
+        await evaluate(`(() => { const { top, height } = document.querySelector('.pz-slip').getBoundingClientRect(); scrollTo({ top: scrollY + top + height * ${share} - innerHeight, behavior: 'instant' }); })()`);
+        await sleep(80);
+        assert.ok(await evaluate(`(() => { const { top, bottom } = document.querySelector('.pz-cut').getBoundingClientRect(); return top >= document.querySelector('.topbar').getBoundingClientRect().bottom && bottom <= innerHeight; })()`), `${size} ${language}: the cut pizza stays in view with ${share} of the bill gone by`);
+      }
     }
   }
 
@@ -5780,6 +5804,11 @@ flow('Flow 42 — Pyzza! project page', async () => {
   await openPage('es', { size: '390x844' });
   const [whole, cutting, cut] = [await stand(.3), await stand(.9), await stand(1.4)];
   assert.ok(whole < .1 && cutting > .1 && cutting < cut && Math.abs(cut - 7) < .1, `the pizza is cut as it scrolls into view: ${whole}, ${cutting}, ${cut}`);
+  // Such a browser drops what the styles ask only of one that has them: the same is done to this one.
+  await openPage('es', { size: '390x844' });
+  await evaluate(`(() => { const drop = (list, owner) => { for (let at = list.length - 1; at >= 0; at--) { const rule = list[at]; if (rule instanceof CSSSupportsRule && rule.conditionText.includes('animation-timeline')) owner.deleteRule(at); else if (rule.cssRules?.length) drop(rule.cssRules, rule); } }; for (const sheet of document.styleSheets) drop(sheet.cssRules, sheet); })()`);
+  const without = await stand(.3);
+  assert.ok(Math.abs(without - 7) < .1, `with no scroll-driven animations the pizza is cut from the start: ${without}`);
   await reduceMotion(true);
   try {
     await openPage('es');
@@ -5811,7 +5840,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
   await openPage('es', { size: '390x844', density: 3 });
   const photos = await evaluate(`[...document.querySelectorAll('.pz-menu img')].map((image) => [new URL(image.currentSrc || image.src).href, image.getBoundingClientRect().width])`);
   for (const [file, width] of photos) assert.deepEqual([await fileWidth(file), width], [144, 72], `${file}: its width and the width it shows at`);
-}, { seconds: 70 });
+}, { seconds: 20 });
 
 flow('Flow 42 — Pyzza! project page: nothing moves under the slider', async () => {
   // Step 12: where the slider, the costs, the menu and each of its rows start, how tall the page is and how far it has scrolled,
@@ -5825,7 +5854,7 @@ flow('Flow 42 — Pyzza! project page: nothing moves under the slider', async ()
       if (document.documentElement.scrollWidth > innerWidth) found.push(what + ': sideways scroll');
       for (const node of all('.pz-now, .pz-says, .pz-price b, .pz-reset, .pz-supplies span')) { const own = words(node); if (own.right > innerWidth || own.bottom > node.getBoundingClientRect().bottom + 6) found.push(what + ': "' + node.textContent + '" is cut'); } };
     const put = (value) => { slider.value = value; for (const type of ['input', 'change']) slider.dispatchEvent(new Event(type, { bubbles: true })); };
-    for (const radio of radios) { radio.click(); note('picking ' + radio.value); for (const value of [slider.min, slider.max, 1000]) { put(value); note(radio.value + ' at ' + slider.value); } read(radio.value + ' at its highest'); all('[data-role="reset"]')[0].click(); note('the reset'); }
+    for (const radio of radios) { radio.click(); note('picking ' + radio.value); for (const value of [Number(slider.value) + 1, slider.min, slider.max, 1000]) { put(value); note(radio.value + ' at ' + slider.value); } read(radio.value + ' at its highest'); all('[data-role="reset"]')[0].click(); note('the reset'); }
     for (const end of ['min', 'max']) { for (const radio of radios) { radio.click(); put(slider[end]); note('the six at their ' + end); } read('the six at their ' + end); }
     all('[data-role="reset"]')[0].click(); note('the reset of the six'); radios[0].click(); note('picking the first'); return found; })()`);
   const between = (first, last) => Array.from({ length: last - first + 1 }, (_, at) => `${first + at}x${first < 960 ? 844 : 900}`);
@@ -5879,7 +5908,7 @@ flow('Flow 42 — Pyzza! project page: nothing moves under the slider', async ()
     }
   }
   await reduceMotion(false);
-}, { seconds: 95 });
+}, { seconds: 165 });
 
 flow('Flow 42 — Pyzza! project page: what a price moves and what the page forgets', async () => {
   for (const language of ['es', 'en']) {
@@ -5933,6 +5962,7 @@ flow('Flow 42 — Pyzza! project page: what a price moves and what the page forg
       await sixAt(end);
       now = await menuNow();
       assert.deepEqual([now.menu, now.costs.endsWith(amount(cost)), now.says], [menu, true, saysOf(language, 11)], `${language}: the six at their ${end}`);
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.pz-menu h4')].map((name) => name.textContent)`), PRICED.menu.map(({ name }) => name[language]), `${language}: the pizzas keep their order`);
     }
     assert.ok(now.supplies.includes('$1155'), `${language}: no thousands separator`);
 
@@ -5951,7 +5981,8 @@ flow('Flow 42 — Pyzza! project page: what a price moves and what the page forg
     }
     assert.ok(dragged.every((price, at) => Math.abs(price - [60, 80, 108, 130][at]) <= 1), `${language}: the slider follows the pointer: ${dragged}`);
     assert.deepEqual(await said(), [], `${language}: a drag announces nothing`);
-    assert.equal((await menuNow()).says, saysOf(language, 11));
+    const held = await menuNow();
+    assert.deepEqual([held.says, held.menu === menuOnArrival(language).menu], [saysOf(language, 11), false], `${language}: the menu follows while the slider is still held`);
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...along(130), button: 'left', clickCount: 1 });
     await sleep(60);
     assert.deepEqual(await said(), [saysOf(language, 11)], `${language}: its sentence once it is let go`);
@@ -5984,11 +6015,22 @@ flow('Flow 42 — Pyzza! project page: what a price moves and what the page forg
       await priceAt('tomato', 294);
       await go();
       assert.deepEqual([await menuNow(), await evaluate(`document.querySelector('[data-role="announced"]').textContent`)], [menuOnArrival(reads), ''], `${language}: as on arrival after ${way}`);
-      await priceAt('flour', 46);
-      assert.equal((await menuNow()).says, saysOf(reads, 0), `${language}: it answers after ${way}`);
+      await evaluate(`document.querySelector('${priceSlider}').focus()`);
+      await press('ArrowRight');
+      now = await menuNow();
+      assert.deepEqual([now.slider[1], now.says], [46, saysOf(reads, 0)], `${language}: the slider answers its key after ${way}`);
     }
   }
-}, { seconds: 45 });
+}, { seconds: 12 });
+
+// How far the ring of the focused slider reaches out of it, and how far the ink of the words over and under it is.
+const RING_ROOM = `(() => { const slider = document.activeElement; const style = getComputedStyle(slider); const box = slider.getBoundingClientRect();
+  const spread = (style.boxShadow.match(/-?[\\d.]+px/g) ?? []).slice(3, 4).map(parseFloat);
+  const reach = Math.max(style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth), ...spread, 0);
+  const ink = (node) => { const own = getComputedStyle(node); const context = document.createElement('canvas').getContext('2d'); context.font = own.fontStyle + ' ' + own.fontWeight + ' ' + own.fontSize + ' ' + own.fontFamily;
+    const range = document.createRange(); range.selectNodeContents(node); const lines = range.getClientRects(); const drawn = context.measureText(node.textContent);
+    return [lines[0].top + drawn.fontBoundingBoxAscent - drawn.actualBoundingBoxAscent, lines[lines.length - 1].top + drawn.fontBoundingBoxAscent + drawn.actualBoundingBoxDescent]; };
+  return { reach, over: box.top - Math.max(...[...document.querySelector('.pz-now').children].map((node) => ink(node)[1])), under: ink(document.querySelector('.pz-says'))[0] - box.bottom }; })()`;
 
 flow('Flow 42 — Pyzza! project page: keyboard, screen readers, contrast and no scripts', async () => {
   const data = projectPage('pyzza');
@@ -6014,6 +6056,15 @@ flow('Flow 42 — Pyzza! project page: keyboard, screen readers, contrast and no
     await goes(['flour', 'price']);
     await priceAt('flour', 109);
     await goes(['flour', 'price', 'reset']);
+    // Step 15: the ring of the slider is drawn over no letter of the price above it nor of the sentence under it.
+    for (const size of PIZZA_SIZES) {
+      await viewport(size);
+      await evaluate(`document.querySelector('.pz-supplies input:checked').focus()`);
+      await press('Tab');
+      const room = await evaluate(RING_ROOM);
+      assert.ok(room.over > room.reach && room.under > room.reach, `${size} ${language}: the ring of the slider, ${room.reach}px out of it, is over the words ${room.over}px above or ${room.under}px below`);
+    }
+    await viewport(ALL_SIZES[0]);
 
     // Steps 15 and 16: the arrows, Home, End and Enter, and what is said, once and only when it is new.
     await openMenu(language);
@@ -6060,6 +6111,9 @@ flow('Flow 42 — Pyzza! project page: keyboard, screen readers, contrast and no
     assert.deepEqual(read('radio').map((name) => name.replace(/\s+/g, ' ')), PRICED.supplies.map(({ id, name, price }) => `${name[language]} $${id === 'tomato' ? 105 : price}`), `${language}: each ingredient by its name and its price`);
     assert.deepEqual([read('slider'), await evaluate(`document.querySelector('${priceSlider}').getAttribute('aria-valuetext')`)], [[PRICED.supplies[0].name[language]], `$45 ${PRICED.supplies[0].pack[language]}`], `${language}: the slider by its ingredient, with its price and pack`);
     const tree = await readerTree();
+    const sliderSays = () => evaluate(`['aria-label', 'aria-valuetext'].map((name) => document.querySelector('${priceSlider}').getAttribute(name))`);
+    await evaluate(`document.querySelector('${supplyRadio('tomato')}').click()`);
+    assert.deepEqual(await sliderSays(), [PRICED.supplies[2].name[language], `$105 ${PRICED.supplies[2].pack[language]}`], `${language}: the slider takes the name and the value of the ingredient picked`);
     const dish = PRICED.menu.find(({ id }) => id === 'tomate-ajo');
     assert.ok(readTogether(tree, [dish.name[language], dish.toppings[language], `${PRICED.before[language]} $600`, '$650']), `${language}: a pizza that moved reads what it was and then its price`);
     assert.ok(readTogether(tree, [PRICED.menu[0].name[language], PRICED.menu[0].toppings[language], '$500']), `${language}: one that did not, only its price`);
@@ -6111,7 +6165,13 @@ flow('Flow 42 — Pyzza! project page: keyboard, screen readers, contrast and no
         const hovered = await evaluate(`(() => { const node = document.querySelector('${selector}'); return [node.matches(':hover'), [node, ...node.querySelectorAll('*')].map((each) => getComputedStyle(each)).every((style) => ['default', 'auto'].includes(style.cursor) && style.textDecorationLine === 'none')]; })()`);
         assert.deepEqual(hovered, [true, true], `${language}: scripts off, the ordinary pointer and no underline over ${selector}`);
       }
+      const range = await rectOf(priceSlider);
+      const middle = range.top + range.height / 2;
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: range.left + 20, y: middle, button: 'left', clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: range.left + range.width * .8, y: middle, button: 'left', buttons: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: range.left + range.width * .8, y: middle, button: 'left', clickCount: 1 });
       assert.deepEqual([[...new Set(await off())], await menuNow()], [[true], menuOnArrival(language)], `${language}: scripts off, the menu at the 2021 prices and its controls off`);
+      assert.deepEqual(await evaluate(`['aria-label', 'aria-valuetext'].map((name) => document.querySelector('${priceSlider}').getAttribute(name))`), [PRICED.supplies[0].name[language], `$45 ${PRICED.supplies[0].pack[language]}`], `${language}: scripts off, the slider's name and value are in the HTML`);
       const heard = await readerText();
       assert.ok(!heard.includes(PRICED.reset[language]) && !new RegExp(`^${PRICED.before[language]} \\$`, 'm').test(heard), `${language}: scripts off, neither the way back to 2021 nor what a price was is read`);
       assert.deepEqual(await evaluate(contrastAudit('main *')), [], `${language}: scripts off, contrast`);
@@ -6127,7 +6187,7 @@ flow('Flow 42 — Pyzza! project page: keyboard, screen readers, contrast and no
       await send('Emulation.setScriptExecutionDisabled', { value: false });
     }
   }
-}, { seconds: 60 });
+}, { seconds: 40 });
 
 flow('Flow 43 — Centro de Estudiantes project page', async () => {
   const PATH = 'centro-estudiantes/';
