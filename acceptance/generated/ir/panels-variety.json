@@ -701,10 +701,6 @@
       "capture" : "Historial de plantas: descartadas y cosechadas"
     }, {
       "page" : "Turnero",
-      "language" : "Spanish",
-      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
-    }, {
-      "page" : "Turnero",
       "language" : "English",
       "capture" : "Settings for the queues the kiosk offers"
     }, {

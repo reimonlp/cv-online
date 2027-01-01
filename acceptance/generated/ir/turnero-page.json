@@ -7,9 +7,14 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships es/turnero/index.html"
+      "text" : "dist/ ships <file>",
+      "parameters" : [ "file" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "file" : "es/turnero/index.html"
+    }, {
+      "file" : "en/turnero/index.html"
+    } ]
   }, {
     "name" : "Turnero page 2",
     "steps" : [ {
@@ -36,9 +41,6 @@
       "text" : "the Turnero project page loads nothing from outside the site"
     }, {
       "keyword" : "And",
-      "text" : "the Turnero project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
-    }, {
-      "keyword" : "And",
       "text" : "the Turnero project page has a single main landmark"
     }, {
       "keyword" : "And",
@@ -52,17 +54,36 @@
       "text" : "I open the Turnero project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero project page's ground is <ground> with a <glow> glow at its top right",
-      "parameters" : [ "ground", "glow" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the accent of the Turnero project page is the orchid <accent>",
-      "parameters" : [ "accent" ]
+      "text" : "the <part> of the Turnero project page stands on <ground>",
+      "parameters" : [ "part", "ground" ]
     } ],
     "examples" : [ {
-      "ground" : "#120812",
-      "glow" : "#3b1438",
-      "accent" : "#d986cf"
+      "part" : "top bar",
+      "ground" : "#120812"
+    }, {
+      "part" : "hero",
+      "ground" : "#120812"
+    }, {
+      "part" : "printer's paper",
+      "ground" : "#f6f1e7"
+    }, {
+      "part" : "monitor",
+      "ground" : "#490e20"
+    }, {
+      "part" : "visitor's paper",
+      "ground" : "#f6f1e7"
+    }, {
+      "part" : "bar of the desk",
+      "ground" : "#490e20"
+    }, {
+      "part" : "printer",
+      "ground" : "#f6f1e7"
+    }, {
+      "part" : "settings",
+      "ground" : "#120812"
+    }, {
+      "part" : "contact",
+      "ground" : "#490e20"
     } ]
   }, {
     "name" : "Turnero page 5",
@@ -167,525 +188,34 @@
       "text" : "the label of the Turnero project page reads \"UNLP · CED · 2023\""
     }, {
       "keyword" : "And",
-      "text" : "\"UNLP\" in the label of the Turnero project page has the colour of the UNLP chapter"
+      "text" : "the label of the Turnero project page is shown as it is written, not in capitals"
     }, {
       "keyword" : "And",
       "text" : "the title of the Turnero project page is a first-level heading reading \"<title>\"",
       "parameters" : [ "title" ]
     }, {
       "keyword" : "And",
+      "text" : "the title of the Turnero project page carries no logo"
+    }, {
+      "keyword" : "And",
       "text" : "the pitch of the Turnero project page reads \"<pitch>\"",
       "parameters" : [ "pitch" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line of what to do of the Turnero project page reads \"<ask>\"",
+      "parameters" : [ "ask" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "title" : "Turnero del CED",
-      "pitch" : "La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había."
+      "pitch" : "La fotocopiadora del Centro de Estudiantes de Derecho tenía una sola fila para todo. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.",
+      "ask" : "El tótem de la foto funciona: tocá una cola y sacá tu turno."
     }, {
       "language" : "English",
       "title" : "CED queue system",
-      "pitch" : "The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there."
+      "pitch" : "The Law School Student Union copy centre had a single line for everything. I designed the queue system that replaced it, and got it running on the hardware already there.",
+      "ask" : "The kiosk in the photo works: touch a queue and take your ticket."
     } ]
-  }, {
-    "name" : "Turnero page 10",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the hero of the Turnero project page shows the panel's kiosk photo described as \"<photo>\"",
-      "parameters" : [ "photo" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the kiosk photo of the Turnero project page's hero stands <place>",
-      "parameters" : [ "place" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the kiosk photo of the Turnero project page's hero fades into the page at its foot"
-    }, {
-      "keyword" : "And",
-      "text" : "the kiosk photo of the Turnero project page's hero is not a button"
-    }, {
-      "keyword" : "And",
-      "text" : "the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left"
-    }, {
-      "keyword" : "And",
-      "text" : "the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons"
-    }, {
-      "keyword" : "And",
-      "text" : "neither the photo nor the card of the Turnero project page reaches past the screen's width"
-    } ],
-    "examples" : [ {
-      "size" : "360x640",
-      "language" : "Spanish",
-      "place" : "edge to edge of the screen",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
-    }, {
-      "size" : "390x844",
-      "language" : "English",
-      "place" : "edge to edge of the screen",
-      "photo" : "The copy centre kiosk with its six queues to choose from"
-    }, {
-      "size" : "768x1024",
-      "language" : "Spanish",
-      "place" : "edge to edge of the screen",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
-    }, {
-      "size" : "959x900",
-      "language" : "English",
-      "place" : "edge to edge of the screen",
-      "photo" : "The copy centre kiosk with its six queues to choose from"
-    }, {
-      "size" : "960x900",
-      "language" : "Spanish",
-      "place" : "at the right, beside the card",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
-    }, {
-      "size" : "1440x900",
-      "language" : "English",
-      "place" : "at the right, beside the card",
-      "photo" : "The copy centre kiosk with its six queues to choose from"
-    }, {
-      "size" : "1920x1080",
-      "language" : "Spanish",
-      "place" : "at the right, beside the card",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
-    } ]
-  }, {
-    "name" : "Turnero page 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the header button \"<talk>\" jumps to #contacto of the Turnero project page",
-      "parameters" : [ "talk" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the header button \"<screens>\" jumps to #app-title of the Turnero project page",
-      "parameters" : [ "screens" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "talk" : "Hablemos",
-      "screens" : "Ver las pantallas ↓"
-    }, {
-      "language" : "English",
-      "talk" : "Let's talk",
-      "screens" : "See the screens ↓"
-    } ]
-  }, {
-    "name" : "Turnero page 12",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "figure <position> of the Turnero project page reads \"<number>\" with \"<line>\"",
-      "parameters" : [ "position", "number", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "number" : "3",
-      "line" : "aplicaciones: tótem, puesto de atención y monitor"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "number" : "3",
-      "line" : "apps: kiosk, service desk and monitor"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "number" : "+5",
-      "line" : "puestos de atención llamando a la vez"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "number" : "5+",
-      "line" : "service desks calling at the same time"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "number" : "6",
-      "line" : "colas en el tótem, una de atención prioritaria"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "number" : "6",
-      "line" : "queues on the kiosk, one of them for priority service"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "number" : "5 s",
-      "line" : "entre cada actualización del monitor"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "number" : "5 s",
-      "line" : "between updates of the monitor"
-    } ]
-  }, {
-    "name" : "Turnero page 13",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the name lines of the Turnero project page's sections read, in order, \"<sections>\"",
-      "parameters" : [ "sections" ]
-    }, {
-      "keyword" : "And",
-      "text" : "no name line of the Turnero project page carries a number"
-    }, {
-      "keyword" : "And",
-      "text" : "the contact call to action closes the Turnero project page, with no number and name line"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "sections" : "El problema, Cómo funciona, Las pantallas, El ticket, Con qué está hecho"
-    }, {
-      "language" : "English",
-      "sections" : "The problem, How it works, The screens, The ticket, What it is built with"
-    } ]
-  }, {
-    "name" : "Turnero page 14",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the heading of section <section> of the Turnero project page reads \"<heading>\"",
-      "parameters" : [ "section", "heading" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "heading" : "Una fila que nadie ordenaba"
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "heading" : "A line nobody kept in order"
-    }, {
-      "language" : "Spanish",
-      "section" : "02",
-      "heading" : "Del botón al puesto, sin fila"
-    }, {
-      "language" : "English",
-      "section" : "02",
-      "heading" : "From the button to the desk, with no line"
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "heading" : "Una pantalla para cada lado del mostrador"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "heading" : "One screen for each side of the counter"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "heading" : "Una impresora que solo hablaba con un Ubuntu viejo"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "heading" : "A printer that only spoke to an old Ubuntu"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "heading" : "Tres aplicaciones web y un puente al hardware"
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "heading" : "Three web apps and a bridge to the hardware"
-    } ]
-  }, {
-    "name" : "Turnero page 15",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the body of section <section> of the Turnero project page reads \"<body>\"",
-      "parameters" : [ "section", "body" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "body" : "Fotocopias, librería, programas, encargues y retiro de pedidos compartían una sola fila frente al mostrador. Nadie sabía quién seguía, algunos se colaban y cada puesto atendía al que tenía más cerca. Hacía falta que cada estudiante tuviera su número, que cada puesto llamara al siguiente de lo suyo y que la sala supiera a quién le tocaba."
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "body" : "Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was."
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "body" : "La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java:"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "body" : "The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge:"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "body" : "El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver."
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "body" : "The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver."
-    } ]
-  }, {
-    "name" : "Turnero page 16",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "step <position> of section 02 of the Turnero project page reads \"<step>\", with \"<lead>\" in bold",
-      "parameters" : [ "position", "step", "lead" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "lead" : "Sacar turno.",
-      "step" : "Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "lead" : "Take a ticket.",
-      "step" : "Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "lead" : "Esperar sentado.",
-      "step" : "Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los últimos cinco turnos y la demora promedio, entre avisos que van rotando."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "lead" : "Wait seated.",
-      "step" : "Wait seated. The waiting-room monitor shows the called ticket and its desk, the last five tickets and the average wait, between rotating notices."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "lead" : "Llamar.",
-      "step" : "Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "lead" : "Call.",
-      "step" : "Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "lead" : "Ajustar.",
-      "step" : "Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "lead" : "Adjust.",
-      "step" : "Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code."
-    } ]
-  }, {
-    "name" : "Turnero page 17",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "section 02 of the Turnero project page shows the capture \"<capture>\" in a flat 16:9 television",
-      "parameters" : [ "capture" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the television of section 02 of the Turnero project page is decoration around the capture, hidden from assistive technology"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of section 02 of the Turnero project page is not a button"
-    }, {
-      "keyword" : "And",
-      "text" : "the television of section 02 of the Turnero project page sits <place> the steps",
-      "parameters" : [ "place" ]
-    }, {
-      "keyword" : "And",
-      "text" : "every step of section 02 of the Turnero project page is numbered in an orchid ring"
-    }, {
-      "keyword" : "And",
-      "text" : "the kiosk photo of the Turnero project page shows only in its hero"
-    }, {
-      "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"<capture>\"",
-      "parameters" : [ "capture" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "place" : "under",
-      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
-    }, {
-      "size" : "959x900",
-      "language" : "English",
-      "place" : "under",
-      "capture" : "Waiting-room monitor with the called ticket, its desk and the previous tickets"
-    }, {
-      "size" : "960x900",
-      "language" : "Spanish",
-      "place" : "beside",
-      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
-    }, {
-      "size" : "1440x900",
-      "language" : "English",
-      "place" : "beside",
-      "capture" : "Waiting-room monitor with the called ticket, its desk and the previous tickets"
-    } ]
-  }, {
-    "name" : "Turnero page 18",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "screen <position> of the Turnero project page shows the capture \"<capture>\" in a window titled \"<window>\"",
-      "parameters" : [ "position", "capture", "window" ]
-    }, {
-      "keyword" : "And",
-      "text" : "screen <position> of the Turnero project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"<capture>\"",
-      "parameters" : [ "capture" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "window" : "Puesto · cola",
-      "title" : "Puesto de atención",
-      "line" : "La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.",
-      "capture" : "Puesto de atención con la cola de turnos en espera"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "window" : "Desk · queue",
-      "title" : "Service desk",
-      "line" : "The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away.",
-      "capture" : "Service desk with the queue of waiting tickets"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "window" : "Configuración",
-      "title" : "Configuración",
-      "line" : "Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.",
-      "capture" : "Configuración de las colas que ofrece el tótem"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "window" : "Settings",
-      "title" : "Settings",
-      "line" : "The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.",
-      "capture" : "Settings for the queues the kiosk offers"
-    } ]
-  }, {
-    "name" : "Turnero page 19",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the screens of the Turnero project page are in <columns> columns",
-      "parameters" : [ "columns" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "columns" : "1"
-    }, {
-      "size" : "768x1024",
-      "columns" : "2"
-    }, {
-      "size" : "1440x900",
-      "columns" : "2"
-    } ]
-  }, {
-    "name" : "Turnero page 20",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "ticket step <position> of the Turnero project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "title" : "El tótem pide el turno",
-      "line" : "Manda la cola elegida al servidor."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "title" : "The kiosk asks for a ticket",
-      "line" : "It sends the chosen queue to the server."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "title" : "La base lo numera",
-      "line" : "Un procedimiento de MySQL le suma uno al último número de esa cola: F12, F13."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "title" : "The database numbers it",
-      "line" : "A MySQL procedure adds one to the last number of that queue: F12, F13."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "title" : "El puente lo imprime",
-      "line" : "Un servicio en Java, dentro del contenedor con el driver, recibe el número y le habla a la impresora."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "title" : "The bridge prints it",
-      "line" : "A Java service, inside the container with the driver, receives the number and talks to the printer."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "title" : "Sale el ticket",
-      "line" : "Logo, fecha y hora, el número en grande y el corte del papel."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "title" : "The ticket comes out",
-      "line" : "Logo, date and time, the number in large type, and the paper cut."
-    } ]
-  }, {
-    "name" : "Turnero page 21",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the chips of section 05 of the Turnero project page read, in order, \"React, Vite, JavaScript, Node.js, Express, MySQL, Java, Docker, Ubuntu\""
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Turnero page 22",
     "steps" : [ {
@@ -732,7 +262,7 @@
       "text" : "I open the Turnero project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero project page has 5 anchors besides the language toggle"
+      "text" : "the Turnero project page has 4 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Turnero project page has <count> anchors to <address> that open in the same tab",
@@ -746,10 +276,7 @@
       "address" : "../#turnero"
     }, {
       "count" : "1",
-      "address" : "#contacto"
-    }, {
-      "count" : "1",
-      "address" : "#app-title"
+      "address" : "#totem"
     }, {
       "count" : "1",
       "address" : "mailto:contacto@reimon.dev"
@@ -872,218 +399,6 @@
       "language" : "English"
     } ]
   }, {
-    "name" : "Turnero page 30",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the figures of the Turnero project page are one list inside the hero's card, between two dashed rules"
-    }, {
-      "keyword" : "And",
-      "text" : "every figure of the Turnero project page is one line in monospace: an orchid \"<mark>\", its number in bold white and its label",
-      "parameters" : [ "mark" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the \"<mark>\" marks of the Turnero project page's figures are hidden from assistive technology",
-      "parameters" : [ "mark" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the figures of the Turnero project page are in <columns> columns",
-      "parameters" : [ "columns" ]
-    }, {
-      "keyword" : "And",
-      "text" : "no figure of the Turnero project page sits in a box of its own"
-    } ],
-    "examples" : [ {
-      "size" : "360x640",
-      "language" : "Spanish",
-      "mark" : "›",
-      "columns" : "1"
-    }, {
-      "size" : "768x1024",
-      "language" : "English",
-      "mark" : "›",
-      "columns" : "1"
-    }, {
-      "size" : "1440x900",
-      "language" : "Spanish",
-      "mark" : "›",
-      "columns" : "1"
-    }, {
-      "size" : "1920x1080",
-      "language" : "English",
-      "mark" : "›",
-      "columns" : "1"
-    } ]
-  }, {
-    "name" : "Turnero page 31",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "section <section> of the Turnero project page opens on a call reading \"<word>\" with \"<number>\", before its name line and its heading",
-      "parameters" : [ "section", "word", "number" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "word" : "Turno",
-      "number" : "T01"
-    }, {
-      "language" : "English",
-      "section" : "02",
-      "word" : "Ticket",
-      "number" : "T02"
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "word" : "Turno",
-      "number" : "T03"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "word" : "Ticket",
-      "number" : "T04"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "word" : "Turno",
-      "number" : "T05"
-    } ]
-  }, {
-    "name" : "Turnero page 32",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "every call of the Turnero project page is a wine <plate> plate with its word in gold <gold> and its number in red <red> on a white tile",
-      "parameters" : [ "plate", "gold", "red" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the calls of the Turnero project page are hidden from assistive technology"
-    }, {
-      "keyword" : "And",
-      "text" : "the word of the calls of the Turnero project page is the <language> text of its page data in src/core",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the contact call to action of the Turnero project page has no call"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "plate" : "#6b1530",
-      "gold" : "#f5c04a",
-      "red" : "#c8102e"
-    }, {
-      "language" : "English",
-      "plate" : "#6b1530",
-      "gold" : "#f5c04a",
-      "red" : "#c8102e"
-    } ]
-  }, {
-    "name" : "Turnero page 33",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of <paper> with dark ink and a torn foot",
-      "parameters" : [ "paper" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Turnero project page is at most <most> pixels wide",
-      "parameters" : [ "most" ]
-    }, {
-      "keyword" : "And",
-      "text" : "a dashed rule parts every two steps of the Turnero project page's receipt"
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Turnero project page closes on \"<closing>\" in large type, under a solid rule",
-      "parameters" : [ "closing" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the step numbers and the closing of the Turnero project page's receipt are hidden from assistive technology"
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Turnero project page sits <place> the lead of section 04",
-      "parameters" : [ "place" ]
-    } ],
-    "examples" : [ {
-      "size" : "360x640",
-      "paper" : "#f6f1e7",
-      "most" : "360",
-      "closing" : "F13",
-      "place" : "under"
-    }, {
-      "size" : "959x900",
-      "paper" : "#f6f1e7",
-      "most" : "360",
-      "closing" : "F13",
-      "place" : "under"
-    }, {
-      "size" : "960x900",
-      "paper" : "#f6f1e7",
-      "most" : "360",
-      "closing" : "F13",
-      "place" : "at the right of"
-    }, {
-      "size" : "1440x900",
-      "paper" : "#f6f1e7",
-      "most" : "360",
-      "closing" : "F13",
-      "place" : "at the right of"
-    } ]
-  }, {
-    "name" : "Turnero page 34",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "ticket step <position> of the Turnero project page's receipt has its title \"<title>\" in monospace capitals after its number \"<number>\" in red <red>",
-      "parameters" : [ "position", "title", "number", "red" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "number" : "01 ·",
-      "title" : "El tótem pide el turno",
-      "red" : "#c8102e"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "number" : "02 ·",
-      "title" : "The database numbers it",
-      "red" : "#c8102e"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "number" : "03 ·",
-      "title" : "El puente lo imprime",
-      "red" : "#c8102e"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "number" : "04 ·",
-      "title" : "The ticket comes out",
-      "red" : "#c8102e"
-    } ]
-  }, {
     "name" : "Turnero page 35",
     "steps" : [ {
       "keyword" : "Given",
@@ -1094,7 +409,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero del CED panel and the Turnero project page show the same part of the kiosk photo across, from x <from> to x <to> of the picture",
+      "text" : "the Turnero del CED panel shows this part of the kiosk photo across, from x <from> to x <to> of the picture",
       "parameters" : [ "from", "to" ]
     }, {
       "keyword" : "And",
@@ -1148,7 +463,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the part of the kiosk photo that the Turnero del CED panel and the Turnero project page show holds the <piece>, at x <left> to <right> and y <top> to <bottom> of the picture",
+      "text" : "the part of the kiosk photo that the Turnero del CED panel shows holds the <piece>, at x <left> to <right> and y <top> to <bottom> of the picture",
       "parameters" : [ "piece", "left", "right", "top", "bottom" ]
     } ],
     "examples" : [ {
@@ -1228,6 +543,14 @@
       "file" : "assets/site/turnero-ced.webp"
     }, {
       "file" : "assets/site/turnero-ced-720.webp"
+    }, {
+      "file" : "assets/site/turnero-monitor.webp"
+    }, {
+      "file" : "assets/site/turnero-monitor-640.webp"
+    }, {
+      "file" : "assets/site/turnero-puesto.webp"
+    }, {
+      "file" : "assets/site/turnero-puesto-640.webp"
     } ]
   }, {
     "name" : "Turnero page 39",
@@ -1279,65 +602,16 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the six queues of the kiosk photo of the <place> stand <where> its card",
-      "parameters" : [ "place", "where" ]
+      "text" : "the six queues of the kiosk photo of the Turnero del CED panel stand at the right of its card"
     } ],
     "examples" : [ {
-      "place" : "Turnero del CED panel",
-      "size" : "960x900",
-      "where" : "at the right of"
+      "size" : "960x900"
     }, {
-      "place" : "Turnero del CED panel",
-      "size" : "1024x768",
-      "where" : "at the right of"
+      "size" : "1024x768"
     }, {
-      "place" : "Turnero del CED panel",
-      "size" : "1280x720",
-      "where" : "at the right of"
+      "size" : "1280x720"
     }, {
-      "place" : "Turnero del CED panel",
-      "size" : "1920x1080",
-      "where" : "at the right of"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "960x900",
-      "where" : "at the right of"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "1024x768",
-      "where" : "at the right of"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "1440x900",
-      "where" : "at the right of"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "360x640",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "390x844",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "768x768",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "768x1024",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "800x900",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "900x1000",
-      "where" : "above"
-    }, {
-      "place" : "Turnero project page",
-      "size" : "959x1280",
-      "where" : "above"
+      "size" : "1920x1080"
     } ]
   }, {
     "name" : "Turnero page 41",
@@ -1417,39 +691,6 @@
       "ground" : "#120a16"
     } ]
   }, {
-    "name" : "Turnero page 43",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Turnero project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of <inner>, <middle> and <outer>",
-      "parameters" : [ "inner", "middle", "outer" ]
-    }, {
-      "keyword" : "And",
-      "text" : "that ground spans the screen edge to edge and fades into the page at its foot"
-    } ],
-    "examples" : [ {
-      "size" : "960x900",
-      "inner" : "#3b1438",
-      "middle" : "#1c0b20",
-      "outer" : "#0b0710"
-    }, {
-      "size" : "1440x900",
-      "inner" : "#3b1438",
-      "middle" : "#1c0b20",
-      "outer" : "#0b0710"
-    }, {
-      "size" : "1920x1080",
-      "inner" : "#3b1438",
-      "middle" : "#1c0b20",
-      "outer" : "#0b0710"
-    } ]
-  }, {
     "name" : "Turnero page 44",
     "steps" : [ {
       "keyword" : "Given",
@@ -1473,6 +714,2901 @@
       "file" : "assets/og/en/turnero.jpg",
       "width" : "1200",
       "height" : "630"
+    } ]
+  }, {
+    "name" : "Turnero page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page data of the Turnero project page in src/core has the part \"<part>\"",
+      "parameters" : [ "part" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Turnero project page in src/core holds neither sections, figures nor actions"
+    } ],
+    "examples" : [ {
+      "part" : "pitch"
+    }, {
+      "part" : "first"
+    }, {
+      "part" : "desk"
+    }, {
+      "part" : "kiosk"
+    }, {
+      "part" : "queues"
+    }, {
+      "part" : "ticket"
+    }, {
+      "part" : "room"
+    }, {
+      "part" : "print"
+    }, {
+      "part" : "made"
+    }, {
+      "part" : "capture"
+    }, {
+      "part" : "contact"
+    } ]
+  }, {
+    "name" : "Turnero page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "part <position> of the Turnero project page has the address <address> and the heading \"<heading>\"",
+      "parameters" : [ "position", "address", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "2",
+      "address" : "#sala",
+      "heading" : "Ahora atendé vos"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "address" : "#sala",
+      "heading" : "Now run the desk"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "address" : "#impresora",
+      "heading" : "Una impresora que solo hablaba con un Ubuntu viejo"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "address" : "#impresora",
+      "heading" : "A printer that only spoke to an old Ubuntu"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "address" : "#configuracion",
+      "heading" : "Las colas las maneja el CED"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "address" : "#configuracion",
+      "heading" : "The CED runs its own queues"
+    } ]
+  }, {
+    "name" : "Turnero page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page holds, in order and only, the hero, the room, the printer, the settings and the contact"
+    }, {
+      "keyword" : "And",
+      "text" : "the hero of the Turnero project page holds, in order and only, the label, the title, the pitch, the line of what to do, the kiosk, the printer's paper and where the ticket stands"
+    }, {
+      "keyword" : "And",
+      "text" : "the room of the Turnero project page holds, in order and only, its heading, its lead, the monitor, the visitor's paper and the desk"
+    }, {
+      "keyword" : "And",
+      "text" : "the address #totem of the Turnero project page is the kiosk"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Turnero project page, with no number and name line"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has no section name lines, no numbered sections, no figures and no button in the hero but the six queues"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> of the Turnero project page is <colour>",
+      "parameters" : [ "piece", "colour" ]
+    } ],
+    "examples" : [ {
+      "piece" : "chapter of the label",
+      "colour" : "#ffb91c"
+    }, {
+      "piece" : "rest of the label",
+      "colour" : "#cfc0cb"
+    }, {
+      "piece" : "\"CED\" of the title",
+      "colour" : "#ffb91c"
+    }, {
+      "piece" : "\"CED\" of the monitor",
+      "colour" : "#ffb91c"
+    }, {
+      "piece" : "ticket called on the monitor",
+      "colour" : "#c8102e"
+    }, {
+      "piece" : "number on the paper",
+      "colour" : "#1d1418"
+    } ]
+  }, {
+    "name" : "Turnero page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the focus ring of the <control> of the Turnero project page is <colour>",
+      "parameters" : [ "control", "colour" ]
+    } ],
+    "examples" : [ {
+      "control" : "back link",
+      "colour" : "#ffb91c"
+    }, {
+      "control" : "first queue of the kiosk",
+      "colour" : "#ffb91c"
+    }, {
+      "control" : "jump to the kiosk",
+      "colour" : "#ffb91c"
+    }, {
+      "control" : "first queue of the desk",
+      "colour" : "#7a1030"
+    }, {
+      "control" : "call button",
+      "colour" : "#7a1030"
+    }, {
+      "control" : "repeat button",
+      "colour" : "#7a1030"
+    }, {
+      "control" : "address button of the contact",
+      "colour" : "#ffb91c"
+    }, {
+      "control" : "way back of the contact",
+      "colour" : "#ffb91c"
+    } ]
+  }, {
+    "name" : "Turnero page 50",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in English"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page sets its <piece> in <typeface>, served from assets/fonts",
+      "parameters" : [ "piece", "typeface" ]
+    } ],
+    "examples" : [ {
+      "piece" : "back link",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "label",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "title",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "pitch",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "line of what to do",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "names over the kiosk",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "number on the paper",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "words beside the paper",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "headings of the parts",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "monitor",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "visitor's paper",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "title of the desk",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "queues of the desk",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "buttons of the desk",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "list of who waits",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "stops of the printer",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "technologies",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "buttons of the contact",
+      "typeface" : "Overpass"
+    }, {
+      "piece" : "logo line of the paper",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "date and time of the paper",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "logo line of the printer's way",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "header of the settings' window",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "code of the language toggle",
+      "typeface" : "JetBrains Mono"
+    } ]
+  }, {
+    "name" : "Turnero page 51",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page takes <face> from assets/fonts/<file> alone",
+      "parameters" : [ "face", "file" ]
+    } ],
+    "examples" : [ {
+      "face" : "Overpass",
+      "file" : "overpass.woff2"
+    } ]
+  }, {
+    "name" : "Turnero page 52",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the <page> is set in the typeface files of the Turnero project page",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Germinator project page"
+    }, {
+      "page" : "Tareas Hogar project page"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Curso Inicial project page"
+    }, {
+      "page" : "Cinema CEFI project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "Centro de Estudiantes project page"
+    }, {
+      "page" : "Menú project page"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page"
+    } ]
+  }, {
+    "name" : "Turnero page 53",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of <address> of the Turnero project page reads \"<lead>\"",
+      "parameters" : [ "address", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "address" : "#sala",
+      "lead" : "Elegí qué colas atiende tu puesto y llamá. El sistema trae a quien llegó primero entre esas colas, y la sala se entera por el monitor."
+    }, {
+      "language" : "English",
+      "address" : "#sala",
+      "lead" : "Choose which queues your desk takes, then call. The system brings whoever arrived first among those queues, and the room finds out from the monitor."
+    }, {
+      "language" : "Spanish",
+      "address" : "#impresora",
+      "lead" : "La impresora térmica solo tenía driver para una versión antigua de Ubuntu. En lugar de atar todo el sistema a esa máquina, encerré el driver en un contenedor y le puse adelante un puente en Java. Este es el camino de L38:"
+    }, {
+      "language" : "English",
+      "address" : "#impresora",
+      "lead" : "The thermal printer only had a driver for an old Ubuntu release. Instead of tying the whole system to that machine, I sealed the driver in a container and put a Java bridge in front of it. This is the way L38 went:"
+    } ]
+  }, {
+    "name" : "Turnero page 54",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the copy of the hero of the Turnero project page stands <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk's title on the photo of the Turnero project page is <title>",
+      "parameters" : [ "title" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "place" : "above the kiosk",
+      "title" : "out of sight"
+    }, {
+      "size" : "768x1024",
+      "place" : "above the kiosk",
+      "title" : "out of sight"
+    }, {
+      "size" : "1024x768",
+      "place" : "above the kiosk",
+      "title" : "out of sight"
+    }, {
+      "size" : "1099x900",
+      "place" : "above the kiosk",
+      "title" : "out of sight"
+    }, {
+      "size" : "1100x800",
+      "place" : "at the left, beside the kiosk",
+      "title" : "in sight"
+    }, {
+      "size" : "1440x900",
+      "place" : "at the left, beside the kiosk",
+      "title" : "in sight"
+    } ]
+  }, {
+    "name" : "Turnero page 55",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the kiosk of the Turnero project page shows the photo \"<photo>\", which is not a button",
+      "parameters" : [ "photo" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the six queues of the kiosk of the Turnero project page are a group named \"<group>\"",
+      "parameters" : [ "group" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "photo" : "El tótem de la fotocopiadora del CED, con sus seis colas",
+      "group" : "El tótem de la foto funciona: tocá una cola y sacá tu turno."
+    }, {
+      "language" : "English",
+      "photo" : "The CED copy centre kiosk, with its six queues",
+      "group" : "The kiosk in the photo works: touch a queue and take your ticket."
+    } ]
+  }, {
+    "name" : "Turnero page 56",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "queue <position> of the kiosk of the Turnero project page is a native button named \"<name>\"",
+      "parameters" : [ "position", "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "name" : "Sacar turno: Librería"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "Take a ticket: Bookshop"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "name" : "Sacar turno: Programas"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "name" : "Take a ticket: Programmes"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "name" : "Sacar turno: Fotocopias"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "name" : "Take a ticket: Copies"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "name" : "Sacar turno: Encargues de libros"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "name" : "Take a ticket: Book orders"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "name" : "Sacar turno: Embarazadas, personas con discapacidad y profesores"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "name" : "Take a ticket: Pregnancy, disability and teaching staff"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "name" : "Sacar turno: Retiro de pedidos"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "name" : "Take a ticket: Order pick-up"
+    } ]
+  }, {
+    "name" : "Turnero page 57",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in English"
+    }, {
+      "keyword" : "Then",
+      "text" : "queue <position> of the kiosk of the Turnero project page has the subtitle \"<subtitle>\" over the photo",
+      "parameters" : [ "position", "subtitle" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Turnero project page in Spanish"
+    }, {
+      "keyword" : "Then",
+      "text" : "no queue of the kiosk of the Turnero project page has a subtitle"
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "subtitle" : "Bookshop"
+    }, {
+      "position" : "2",
+      "subtitle" : "Programmes"
+    }, {
+      "position" : "3",
+      "subtitle" : "Copies"
+    }, {
+      "position" : "4",
+      "subtitle" : "Book orders"
+    }, {
+      "position" : "5",
+      "subtitle" : "Pregnancy, disability and teaching staff"
+    }, {
+      "position" : "6",
+      "subtitle" : "Order pick-up"
+    } ]
+  }, {
+    "name" : "Turnero page 58",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the six queues of the kiosk of the Turnero project page lie, in order and evenly, over the six rows of its photo"
+    }, {
+      "keyword" : "And",
+      "text" : "no queue of the kiosk of the Turnero project page is under 44 pixels tall"
+    } ],
+    "examples" : [ {
+      "size" : "320x568"
+    }, {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "959x1280"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1100x500"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Turnero page 59",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the photo of the Turnero project page shows the icons and names of the six queues whole across"
+    } ],
+    "examples" : [ {
+      "size" : "372x800"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1100x800"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Turnero page 60",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is 2026-12-31 20:45 where I am"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the printer's paper of the Turnero project page reads, in order and only, \"<logo>\", \"<date>\" and \"L38\"",
+      "parameters" : [ "logo", "date" ]
+    }, {
+      "keyword" : "And",
+      "text" : "beside the paper the Turnero project page reads \"<last>\" and \"<invite>\"",
+      "parameters" : [ "last", "invite" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's paper of the Turnero project page reads \"<none>\", with the jump \"<jump>\" to #totem",
+      "parameters" : [ "none", "jump" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no queue of the kiosk of the Turnero project page is highlighted"
+    }, {
+      "keyword" : "And",
+      "text" : "nothing moves on the Turnero project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has announced nothing"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "logo" : "Fotocopiadora del CED",
+      "date" : "31 dic 2026 20:43:00",
+      "last" : "El último número que salió",
+      "invite" : "El próximo puede ser el tuyo.",
+      "none" : "Todavía no sacaste turno.",
+      "jump" : "Volver al tótem ↑"
+    }, {
+      "language" : "English",
+      "logo" : "CED copy centre",
+      "date" : "31 Dec 2026 20:43:00",
+      "last" : "The last number issued",
+      "invite" : "The next one can be yours.",
+      "none" : "You have no ticket yet.",
+      "jump" : "Back to the kiosk ↑"
+    } ]
+  }, {
+    "name" : "Turnero page 61",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number on the printer's paper of the Turnero project page is <ticket>",
+      "parameters" : [ "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "beside the paper the Turnero project page reads \"<yours>\" and \"<standing>\", with the jump \"<jump>\" to #sala",
+      "parameters" : [ "yours", "standing", "jump" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's paper of the Turnero project page reads \"<ticket>\" and \"<standing>\", with no jump",
+      "parameters" : [ "ticket", "standing" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take L",
+      "ticket" : "L39",
+      "yours" : "Tu turno es L39",
+      "standing" : "Hay 2 personas antes que vos en Librería.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take L",
+      "ticket" : "L39",
+      "yours" : "Your ticket is L39",
+      "standing" : "There are 2 people ahead of you in Bookshop.",
+      "jump" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take P",
+      "ticket" : "P14",
+      "yours" : "Tu turno es P14",
+      "standing" : "Hay 1 persona antes que vos en Programas.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take P",
+      "ticket" : "P14",
+      "yours" : "Your ticket is P14",
+      "standing" : "There is 1 person ahead of you in Programmes.",
+      "jump" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "ticket" : "F14",
+      "yours" : "Tu turno es F14",
+      "standing" : "Hay 2 personas antes que vos en Fotocopias.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take F",
+      "ticket" : "F14",
+      "yours" : "Your ticket is F14",
+      "standing" : "There are 2 people ahead of you in Copies.",
+      "jump" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take E",
+      "ticket" : "E03",
+      "yours" : "Tu turno es E03",
+      "standing" : "Sos el próximo en Encargues.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take E",
+      "ticket" : "E03",
+      "yours" : "Your ticket is E03",
+      "standing" : "You are next in Orders.",
+      "jump" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take A",
+      "ticket" : "A04",
+      "yours" : "Tu turno es A04",
+      "standing" : "Sos el próximo en Prioridad.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take A",
+      "ticket" : "A04",
+      "yours" : "Your ticket is A04",
+      "standing" : "You are next in Priority.",
+      "jump" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take R",
+      "ticket" : "R04",
+      "yours" : "Tu turno es R04",
+      "standing" : "Hay 1 persona antes que vos en Retiros.",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "take R",
+      "ticket" : "R04",
+      "yours" : "Your ticket is R04",
+      "standing" : "There is 1 person ahead of you in Pick-up.",
+      "jump" : "Go to the waiting room ↓"
+    } ]
+  }, {
+    "name" : "Turnero page 62",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number on the printer's paper of the Turnero project page is <ticket>",
+      "parameters" : [ "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "beside the paper the Turnero project page says that the ticket stands \"<standing>\"",
+      "parameters" : [ "standing" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take F, take F",
+      "ticket" : "F15",
+      "standing" : "Hay 3 personas antes que vos en Fotocopias."
+    }, {
+      "language" : "English",
+      "acts" : "take E, take E",
+      "ticket" : "E04",
+      "standing" : "There is 1 person ahead of you in Orders."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take E, take R",
+      "ticket" : "R04",
+      "standing" : "Hay 1 persona antes que vos en Retiros."
+    }, {
+      "language" : "English",
+      "acts" : "take F, take L, take F",
+      "ticket" : "F15",
+      "standing" : "There are 3 people ahead of you in Copies."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take P, take A, take P, take P",
+      "ticket" : "P16",
+      "standing" : "Hay 3 personas antes que vos en Programas."
+    }, {
+      "language" : "English",
+      "acts" : "take A, take A, take A",
+      "ticket" : "A06",
+      "standing" : "There are 2 people ahead of you in Priority."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take R, take E, take L",
+      "ticket" : "L39",
+      "standing" : "Hay 2 personas antes que vos en Librería."
+    } ]
+  }, {
+    "name" : "Turnero page 63",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number on the printer's paper of the Turnero project page is <ticket>",
+      "parameters" : [ "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "beside the paper the Turnero project page says that the ticket stands \"<standing>\"",
+      "parameters" : [ "standing" ]
+    }, {
+      "keyword" : "And",
+      "text" : "stop 2 of the way of the Turnero project page hands on \"<sum>\"",
+      "parameters" : [ "sum" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take A 6 times",
+      "ticket" : "A09",
+      "standing" : "Hay 5 personas antes que vos en Prioridad.",
+      "sum" : "8 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take A 7 times",
+      "ticket" : "A10",
+      "standing" : "There are 6 people ahead of you in Priority.",
+      "sum" : "9 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F 86 times",
+      "ticket" : "F99",
+      "standing" : "Hay 87 personas antes que vos en Fotocopias.",
+      "sum" : "98 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take F 87 times",
+      "ticket" : "F100",
+      "standing" : "There are 88 people ahead of you in Copies.",
+      "sum" : "99 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F 88 times",
+      "ticket" : "F101",
+      "standing" : "Hay 89 personas antes que vos en Fotocopias.",
+      "sum" : "100 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take L 61 times",
+      "ticket" : "L99",
+      "standing" : "There are 62 people ahead of you in Bookshop.",
+      "sum" : "98 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take L 62 times",
+      "ticket" : "L100",
+      "standing" : "Hay 63 personas antes que vos en Librería.",
+      "sum" : "99 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take R 97 times",
+      "ticket" : "R100",
+      "standing" : "There are 97 people ahead of you in Pick-up.",
+      "sum" : "99 + 1"
+    } ]
+  }, {
+    "name" : "Turnero page 64",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the visitor's paper of the Turnero project page reads \"<ticket>\" and \"<standing>\", with no jump",
+      "parameters" : [ "ticket", "standing" ]
+    }, {
+      "keyword" : "And",
+      "text" : "beside the paper the Turnero project page says that the ticket stands \"<standing>\"",
+      "parameters" : [ "standing" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "ticket" : "F14",
+      "standing" : "Hay 2 personas antes que vos en Fotocopias."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call",
+      "ticket" : "F14",
+      "standing" : "Hay 1 persona antes que vos en Fotocopias."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 2 times",
+      "ticket" : "F14",
+      "standing" : "Hay 1 persona antes que vos en Fotocopias."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 3 times",
+      "ticket" : "F14",
+      "standing" : "Sos el próximo en Fotocopias."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 4 times",
+      "ticket" : "F14",
+      "standing" : "Te toca: pasá al puesto 3."
+    }, {
+      "language" : "English",
+      "acts" : "take L, call",
+      "ticket" : "L39",
+      "standing" : "There are 2 people ahead of you in Bookshop."
+    }, {
+      "language" : "English",
+      "acts" : "take L, add L, call 2 times",
+      "ticket" : "L39",
+      "standing" : "There is 1 person ahead of you in Bookshop."
+    }, {
+      "language" : "English",
+      "acts" : "take E, add E, drop P, drop F, call",
+      "ticket" : "E03",
+      "standing" : "It's your turn: go to desk 3."
+    }, {
+      "language" : "English",
+      "acts" : "take F, call 4 times, repeat",
+      "ticket" : "F14",
+      "standing" : "It's your turn: go to desk 3."
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, take F, call 4 times",
+      "ticket" : "F15",
+      "standing" : "Sos el próximo en Fotocopias."
+    }, {
+      "language" : "English",
+      "acts" : "take F, call 4 times, take F",
+      "ticket" : "F15",
+      "standing" : "You are next in Copies."
+    } ]
+  }, {
+    "name" : "Turnero page 65",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the queue highlighted on the kiosk of the Turnero project page is <queue>, and no other",
+      "parameters" : [ "queue" ]
+    } ],
+    "examples" : [ {
+      "acts" : "take F",
+      "queue" : "F"
+    }, {
+      "acts" : "take F, take L",
+      "queue" : "L"
+    }, {
+      "acts" : "take E, take E",
+      "queue" : "E"
+    }, {
+      "acts" : "take L, take P, take A",
+      "queue" : "A"
+    }, {
+      "acts" : "take R, call",
+      "queue" : "R"
+    } ]
+  }, {
+    "name" : "Turnero page 66",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is <now> where I am",
+      "parameters" : [ "now" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the date and time on the printer's paper of the Turnero project page read \"<date>\"",
+      "parameters" : [ "date" ]
+    } ],
+    "examples" : [ {
+      "now" : "2026-12-31 20:45",
+      "language" : "Spanish",
+      "acts" : "take F",
+      "date" : "31 dic 2026 20:45:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "Spanish",
+      "acts" : "let 45 s pass, take F",
+      "date" : "31 dic 2026 20:45:45"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "English",
+      "acts" : "let 4 min pass, take E, let 10 min pass",
+      "date" : "31 Dec 2026 20:49:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "Spanish",
+      "acts" : "take F, let 3 min pass, take L",
+      "date" : "31 dic 2026 20:48:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "English",
+      "acts" : "let 200 min pass, take L",
+      "date" : "1 Jan 2027 00:05:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "Spanish",
+      "acts" : "let 10 min pass, call",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "Spanish",
+      "acts" : "take F, change the language",
+      "date" : "31 Dec 2026 20:45:00"
+    }, {
+      "now" : "2026-12-31 20:45",
+      "language" : "English",
+      "acts" : "change the language",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "now" : "2027-01-01 00:01",
+      "language" : "Spanish",
+      "acts" : "call",
+      "date" : "31 dic 2026 23:59:00"
+    }, {
+      "now" : "2027-01-01 00:02",
+      "language" : "Spanish",
+      "acts" : "let 1 min pass",
+      "date" : "1 ene 2027 00:00:00"
+    }, {
+      "now" : "2027-01-01 09:07",
+      "language" : "English",
+      "acts" : "repeat",
+      "date" : "1 Jan 2027 09:05:00"
+    } ]
+  }, {
+    "name" : "Turnero page 67",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the visitor's paper of the Turnero project page stands on <ground>",
+      "parameters" : [ "ground" ]
+    } ],
+    "examples" : [ {
+      "acts" : "take F",
+      "ground" : "#f6f1e7"
+    }, {
+      "acts" : "take F, call 3 times",
+      "ground" : "#f6f1e7"
+    }, {
+      "acts" : "take F, call 4 times",
+      "ground" : "#ffb91c"
+    }, {
+      "acts" : "take F, call 4 times, take F",
+      "ground" : "#f6f1e7"
+    }, {
+      "acts" : "take F, take F, call 4 times",
+      "ground" : "#f6f1e7"
+    }, {
+      "acts" : "take L, add L, call 6 times",
+      "ground" : "#ffb91c"
+    } ]
+  }, {
+    "name" : "Turnero page 68",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the monitor, the visitor's paper and the desk of the Turnero project page stand <place>",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "one under the other"
+    }, {
+      "size" : "768x1024",
+      "place" : "one under the other"
+    }, {
+      "size" : "959x900",
+      "place" : "one under the other"
+    }, {
+      "size" : "960x900",
+      "place" : "with the desk at the right of the other two"
+    }, {
+      "size" : "1440x900",
+      "place" : "with the desk at the right of the other two"
+    } ]
+  }, {
+    "name" : "Turnero page 69",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the monitor of the Turnero project page is a group named \"<name>\", headed \"<head>\"",
+      "parameters" : [ "name", "head" ]
+    }, {
+      "keyword" : "And",
+      "text" : "it shows, large, \"2\" under \"<desk>\" and \"F11\" under \"<ticket>\"",
+      "parameters" : [ "desk", "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "under \"<previous>\" it lists, in order and only, F11 at 2, L36 at 1, P12 at 3, E02 at 1, A03 at 2",
+      "parameters" : [ "previous" ]
+    }, {
+      "keyword" : "And",
+      "text" : "it reads \"<average>\" with \"6 min\", and the notice \"<notice>\"",
+      "parameters" : [ "average", "notice" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the words of the monitor of the Turnero project page are drawn in capitals, and not written in them"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Monitor de la sala",
+      "head" : "Fotocopiadora del CED",
+      "desk" : "Puesto",
+      "ticket" : "Turno",
+      "previous" : "Turnos previos",
+      "average" : "Demora promedio",
+      "notice" : "Por favor, retire número para su atención"
+    }, {
+      "language" : "English",
+      "name" : "Waiting-room monitor",
+      "head" : "CED copy centre",
+      "desk" : "Desk",
+      "ticket" : "Ticket",
+      "previous" : "Previous tickets",
+      "average" : "Average wait",
+      "notice" : "Please take a number to be served"
+    } ]
+  }, {
+    "name" : "Turnero page 70",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the monitor of the Turnero project page shows, large, <ticket> at desk 3",
+      "parameters" : [ "ticket" ]
+    } ],
+    "examples" : [ {
+      "acts" : "call",
+      "ticket" : "F12"
+    }, {
+      "acts" : "call 2 times",
+      "ticket" : "P13"
+    }, {
+      "acts" : "call 3 times",
+      "ticket" : "F13"
+    }, {
+      "acts" : "drop F, call",
+      "ticket" : "P13"
+    }, {
+      "acts" : "drop P, call 2 times",
+      "ticket" : "F13"
+    }, {
+      "acts" : "add L, call 2 times",
+      "ticket" : "L37"
+    }, {
+      "acts" : "drop P, drop F, add L, add R, call 2 times",
+      "ticket" : "R03"
+    }, {
+      "acts" : "add L, add R, call 5 times",
+      "ticket" : "R03"
+    }, {
+      "acts" : "add L, add R, call 6 times",
+      "ticket" : "L38"
+    }, {
+      "acts" : "take P, take F, call 4 times",
+      "ticket" : "P14"
+    }, {
+      "acts" : "take F, take P, call 4 times",
+      "ticket" : "F14"
+    }, {
+      "acts" : "take E, add E, drop P, drop F, call",
+      "ticket" : "E03"
+    }, {
+      "acts" : "call, add L, call",
+      "ticket" : "L37"
+    }, {
+      "acts" : "repeat",
+      "ticket" : "P12"
+    }, {
+      "acts" : "call 2 times, repeat",
+      "ticket" : "P13"
+    }, {
+      "acts" : "call, repeat, call",
+      "ticket" : "P13"
+    } ]
+  }, {
+    "name" : "Turnero page 71",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the previous tickets on the monitor of the Turnero project page are, in order and only, <previous>",
+      "parameters" : [ "previous" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the average wait on the monitor of the Turnero project page reads \"<average>\"",
+      "parameters" : [ "average" ]
+    } ],
+    "examples" : [ {
+      "acts" : "call",
+      "previous" : "F12 at 3, F11 at 2, L36 at 1, P12 at 3, E02 at 1",
+      "average" : "7 min"
+    }, {
+      "acts" : "call 2 times",
+      "previous" : "P13 at 3, F12 at 3, F11 at 2, L36 at 1, P12 at 3",
+      "average" : "7 min"
+    }, {
+      "acts" : "add L, call 4 times",
+      "previous" : "F13 at 3, P13 at 3, L37 at 3, F12 at 3, F11 at 2",
+      "average" : "7 min"
+    }, {
+      "acts" : "add L, add R, call 6 times",
+      "previous" : "L38 at 3, R03 at 3, F13 at 3, P13 at 3, L37 at 3",
+      "average" : "5 min"
+    }, {
+      "acts" : "repeat",
+      "previous" : "P12 at 3, F11 at 2, L36 at 1, E02 at 1, A03 at 2",
+      "average" : "7 min"
+    }, {
+      "acts" : "repeat, repeat",
+      "previous" : "P12 at 3, F11 at 2, L36 at 1, E02 at 1, A03 at 2",
+      "average" : "7 min"
+    }, {
+      "acts" : "call, repeat",
+      "previous" : "F12 at 3, F11 at 2, L36 at 1, P12 at 3, E02 at 1",
+      "average" : "7 min"
+    }, {
+      "acts" : "let 10 min pass",
+      "previous" : "F11 at 2, L36 at 1, P12 at 3, E02 at 1, A03 at 2",
+      "average" : "6 min"
+    }, {
+      "acts" : "let 10 min pass, call",
+      "previous" : "F12 at 3, F11 at 2, L36 at 1, P12 at 3, E02 at 1",
+      "average" : "9 min"
+    }, {
+      "acts" : "let 4 min pass, repeat",
+      "previous" : "P12 at 3, F11 at 2, L36 at 1, E02 at 1, A03 at 2",
+      "average" : "8 min"
+    }, {
+      "acts" : "call, let 3 min pass, repeat",
+      "previous" : "F12 at 3, F11 at 2, L36 at 1, P12 at 3, E02 at 1",
+      "average" : "8 min"
+    }, {
+      "acts" : "take E, add E, drop P, drop F, call",
+      "previous" : "E03 at 3, F11 at 2, L36 at 1, P12 at 3, E02 at 1",
+      "average" : "5 min"
+    } ]
+  }, {
+    "name" : "Turnero page 72",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the desk of the Turnero project page is titled \"<title>\", with its six queues under \"<queues>\"",
+      "parameters" : [ "title", "queues" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the buttons of the desk of the Turnero project page read \"<call>\" and \"<repeat>\"",
+      "parameters" : [ "call", "repeat" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the call button of the Turnero project page is on"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Puesto 3",
+      "queues" : "Colas que atiende",
+      "call" : "Llamar al siguiente",
+      "repeat" : "Repetir",
+      "line" : "Sigue F12, esperando hace 9 min"
+    }, {
+      "language" : "English",
+      "title" : "Desk 3",
+      "queues" : "Queues it takes",
+      "call" : "Call the next one",
+      "repeat" : "Repeat",
+      "line" : "F12 is next, 9 min waiting"
+    } ]
+  }, {
+    "name" : "Turnero page 73",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "queue <position> of the desk of the Turnero project page shows \"<shown>\" and is a native button named \"<name>\", <state>",
+      "parameters" : [ "position", "shown", "name", "state" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "shown" : "L Librería",
+      "name" : "L Librería",
+      "state" : "not pressed"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "shown" : "L Bookshop",
+      "name" : "L Bookshop",
+      "state" : "not pressed"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "shown" : "P Programas",
+      "name" : "P Programas",
+      "state" : "pressed"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "shown" : "P Programmes",
+      "name" : "P Programmes",
+      "state" : "pressed"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "shown" : "F Fotocopias",
+      "name" : "F Fotocopias",
+      "state" : "pressed"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "shown" : "F Copies",
+      "name" : "F Copies",
+      "state" : "pressed"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "shown" : "E Encargues",
+      "name" : "E Encargues, Encargues de libros",
+      "state" : "not pressed"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "shown" : "E Orders",
+      "name" : "E Orders, Book orders",
+      "state" : "not pressed"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "shown" : "A Prioridad",
+      "name" : "A Prioridad, Embarazadas, personas con discapacidad y profesores",
+      "state" : "not pressed"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "shown" : "A Priority",
+      "name" : "A Priority, Pregnancy, disability and teaching staff",
+      "state" : "not pressed"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "shown" : "R Retiros",
+      "name" : "R Retiros, Retiro de pedidos",
+      "state" : "not pressed"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "shown" : "R Pick-up",
+      "name" : "R Pick-up, Order pick-up",
+      "state" : "not pressed"
+    } ]
+  }, {
+    "name" : "Turnero page 74",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the letter of every queue of the desk of the Turnero project page stands over its name"
+    } ],
+    "examples" : [ {
+      "size" : "320x568",
+      "language" : "English"
+    }, {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Turnero page 75",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the desk of the Turnero project page takes, and takes only, <queues>",
+      "parameters" : [ "queues" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has announced nothing"
+    } ],
+    "examples" : [ {
+      "acts" : "add L",
+      "queues" : "L, P, F"
+    }, {
+      "acts" : "drop P",
+      "queues" : "F"
+    }, {
+      "acts" : "add R, add E",
+      "queues" : "P, F, E, R"
+    }, {
+      "acts" : "drop F, drop P",
+      "queues" : "none"
+    }, {
+      "acts" : "add A, drop P",
+      "queues" : "F, A"
+    }, {
+      "acts" : "add L, drop L",
+      "queues" : "P, F"
+    }, {
+      "acts" : "add L, add E, add A, add R",
+      "queues" : "L, P, F, E, A, R"
+    } ]
+  }, {
+    "name" : "Turnero page 76",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the call button of the Turnero project page is <state>",
+      "parameters" : [ "state" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "call",
+      "line" : "Sigue P13, esperando hace 6 min",
+      "state" : "on"
+    }, {
+      "language" : "English",
+      "acts" : "drop F",
+      "line" : "P13 is next, 6 min waiting",
+      "state" : "on"
+    }, {
+      "language" : "English",
+      "acts" : "drop P, drop F, add L",
+      "line" : "L37 is next, 8 min waiting",
+      "state" : "on"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take E, drop P, drop F, add E",
+      "line" : "Sigue E03, recién llegado",
+      "state" : "on"
+    }, {
+      "language" : "English",
+      "acts" : "take E, drop P, drop F, add E, let 1 min pass",
+      "line" : "E03 is next, 1 min waiting",
+      "state" : "on"
+    }, {
+      "language" : "Spanish",
+      "acts" : "call 3 times",
+      "line" : "Nadie espera en estas colas. Sumá otra.",
+      "state" : "off"
+    }, {
+      "language" : "English",
+      "acts" : "drop P, drop F",
+      "line" : "Nobody is waiting in these queues. Add another.",
+      "state" : "off"
+    }, {
+      "language" : "Spanish",
+      "acts" : "drop P, drop F, add E",
+      "line" : "Nadie espera en estas colas. Sumá otra.",
+      "state" : "off"
+    }, {
+      "language" : "Spanish",
+      "acts" : "call 3 times, add L",
+      "line" : "Sigue L37, esperando hace 8 min",
+      "state" : "on"
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times",
+      "line" : "No queda nadie esperando.",
+      "state" : "off"
+    }, {
+      "language" : "English",
+      "acts" : "add L, add R, add E, add A, call 6 times",
+      "line" : "Nobody is left waiting.",
+      "state" : "off"
+    }, {
+      "language" : "English",
+      "acts" : "add L, add R, call 6 times, take A",
+      "line" : "Nobody is waiting in these queues. Add another.",
+      "state" : "off"
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times, take F",
+      "line" : "Sigue F14, recién llegado",
+      "state" : "on"
+    } ]
+  }, {
+    "name" : "Turnero page 77",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "focus is on the call button of the Turnero project page, with its ring"
+    }, {
+      "keyword" : "And",
+      "text" : "the call button of the Turnero project page is told as unavailable, and described by \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "pressing the call button of the Turnero project page changes nothing and announces nothing"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "call 3 times",
+      "line" : "Nadie espera en estas colas. Sumá otra."
+    }, {
+      "language" : "English",
+      "acts" : "drop F, call",
+      "line" : "Nobody is waiting in these queues. Add another."
+    }, {
+      "language" : "English",
+      "acts" : "add L, add R, call 6 times",
+      "line" : "Nobody is left waiting."
+    } ]
+  }, {
+    "name" : "Turnero page 78",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the monitor of the Turnero project page shows, large, <called> at desk 3",
+      "parameters" : [ "called" ]
+    }, {
+      "keyword" : "And",
+      "text" : "all that the desk of the Turnero project page says of who waits is \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the number on the printer's paper of the Turnero project page is <ticket>",
+      "parameters" : [ "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the lead of #impresora of the Turnero project page names <ticket>",
+      "parameters" : [ "ticket" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times",
+      "called" : "L38",
+      "line" : "No queda nadie esperando.",
+      "ticket" : "L38"
+    }, {
+      "language" : "English",
+      "acts" : "add L, add R, add E, add A, call 6 times",
+      "called" : "L38",
+      "line" : "Nobody is left waiting.",
+      "ticket" : "L38"
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times, repeat",
+      "called" : "L38",
+      "line" : "No queda nadie esperando.",
+      "ticket" : "L38"
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times, change the language",
+      "called" : "L38",
+      "line" : "Nobody is left waiting.",
+      "ticket" : "L38"
+    }, {
+      "language" : "English",
+      "acts" : "add L, add R, take E, add E, call 7 times",
+      "called" : "E03",
+      "line" : "Nobody is left waiting.",
+      "ticket" : "E03"
+    } ]
+  }, {
+    "name" : "Turnero page 79",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the list of the Turnero project page is a table named \"<name>\", with the columns \"<columns>\"",
+      "parameters" : [ "name", "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the list of the Turnero project page reads, in order and only, \"<rows>\"",
+      "parameters" : [ "rows" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "En espera, por orden de llegada",
+      "columns" : "Turno, Cola, Espera",
+      "rows" : "F12 Fotocopias 9 min, L37 Librería 8 min, P13 Programas 6 min, F13 Fotocopias 5 min, R03 Retiros 3 min, L38 Librería 2 min"
+    }, {
+      "language" : "English",
+      "name" : "Waiting, in order of arrival",
+      "columns" : "Ticket, Queue, Wait",
+      "rows" : "F12 Copies 9 min, L37 Bookshop 8 min, P13 Programmes 6 min, F13 Copies 5 min, R03 Pick-up 3 min, L38 Bookshop 2 min"
+    } ]
+  }, {
+    "name" : "Turnero page 80",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the list of the Turnero project page holds, in order and only, <tickets>",
+      "parameters" : [ "tickets" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the ticket marked as the visitor's in the list of the Turnero project page is <mine>",
+      "parameters" : [ "mine" ]
+    }, {
+      "keyword" : "And",
+      "text" : "under the list the Turnero project page reads <more>",
+      "parameters" : [ "more" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "call",
+      "tickets" : "L37, P13, F13, R03, L38",
+      "mine" : "none",
+      "more" : "nothing"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "tickets" : "F12, L37, P13, F13, R03, L38, F14",
+      "mine" : "F14",
+      "more" : "nothing"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, take L",
+      "tickets" : "F12, L37, P13, F13, R03, L38, L39",
+      "mine" : "L39",
+      "more" : "\"y 1 más\""
+    }, {
+      "language" : "English",
+      "acts" : "take L, take F, take E",
+      "tickets" : "F12, L37, P13, F13, R03, L38, E03",
+      "mine" : "E03",
+      "more" : "\"and 2 more\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, take L, call",
+      "tickets" : "L37, P13, F13, R03, L38, F14, L39",
+      "mine" : "L39",
+      "more" : "nothing"
+    }, {
+      "language" : "English",
+      "acts" : "take F, take L, take R, call",
+      "tickets" : "L37, P13, F13, R03, L38, F14, R04",
+      "mine" : "R04",
+      "more" : "\"and 1 more\""
+    }, {
+      "language" : "English",
+      "acts" : "take L, take R, take E, add E, drop P, drop F, call",
+      "tickets" : "F12, L37, P13, F13, R03, L38, L39",
+      "mine" : "none",
+      "more" : "\"and 1 more\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 4 times",
+      "tickets" : "L37, R03, L38",
+      "mine" : "none",
+      "more" : "nothing"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F 87 times",
+      "tickets" : "F12, L37, P13, F13, R03, L38, F100",
+      "mine" : "F100",
+      "more" : "\"y 86 más\""
+    } ]
+  }, {
+    "name" : "Turnero page 81",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I take F on the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the row of F14 in the list of the Turnero project page reads \"<row>\"",
+      "parameters" : [ "row" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "row" : "F14 Fotocopias vos 0 min"
+    }, {
+      "language" : "English",
+      "row" : "F14 Copies you 0 min"
+    } ]
+  }, {
+    "name" : "Turnero page 82",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the rows dimmed in the list of the Turnero project page are, and are only, <dimmed>",
+      "parameters" : [ "dimmed" ]
+    } ],
+    "examples" : [ {
+      "acts" : "add L",
+      "dimmed" : "R03"
+    }, {
+      "acts" : "drop P",
+      "dimmed" : "L37, P13, R03, L38"
+    }, {
+      "acts" : "drop P, drop F",
+      "dimmed" : "F12, L37, P13, F13, R03, L38"
+    }, {
+      "acts" : "add L, add R",
+      "dimmed" : "none"
+    }, {
+      "acts" : "take E",
+      "dimmed" : "L37, R03, L38, E03"
+    }, {
+      "acts" : "add E, take E, call",
+      "dimmed" : "L37, R03, L38"
+    } ]
+  }, {
+    "name" : "Turnero page 83",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the minutes in the list of the Turnero project page are, in order and only, <minutes>",
+      "parameters" : [ "minutes" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "let 59 s pass",
+      "line" : "Sigue F12, esperando hace 9 min",
+      "minutes" : "F12 9 min, L37 8 min, P13 6 min, F13 5 min, R03 3 min, L38 2 min"
+    }, {
+      "language" : "English",
+      "acts" : "let 60 s pass",
+      "line" : "F12 is next, 10 min waiting",
+      "minutes" : "F12 10 min, L37 9 min, P13 7 min, F13 6 min, R03 4 min, L38 3 min"
+    }, {
+      "language" : "Spanish",
+      "acts" : "let 25 min pass",
+      "line" : "Sigue F12, esperando hace 34 min",
+      "minutes" : "F12 34 min, L37 33 min, P13 31 min, F13 30 min, R03 28 min, L38 27 min"
+    }, {
+      "language" : "English",
+      "acts" : "hide the tab, let 25 min pass, show the tab",
+      "line" : "F12 is next, 34 min waiting",
+      "minutes" : "F12 34 min, L37 33 min, P13 31 min, F13 30 min, R03 28 min, L38 27 min"
+    }, {
+      "language" : "Spanish",
+      "acts" : "let 3 min pass, take E, let 2 min pass",
+      "line" : "Sigue F12, esperando hace 14 min",
+      "minutes" : "F12 14 min, L37 13 min, P13 11 min, F13 10 min, R03 8 min, L38 7 min, E03 2 min"
+    }, {
+      "language" : "English",
+      "acts" : "call, let 1 min pass",
+      "line" : "P13 is next, 7 min waiting",
+      "minutes" : "L37 9 min, P13 7 min, F13 6 min, R03 4 min, L38 3 min"
+    } ]
+  }, {
+    "name" : "Turnero page 84",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is 2026-12-31 20:45 where I am"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the minutes in the list of the Turnero project page are, in order and only, <minutes>",
+      "parameters" : [ "minutes" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "set the clock back 60 min",
+      "line" : "Sigue F12, esperando hace 9 min",
+      "minutes" : "F12 9 min, L37 8 min, P13 6 min, F13 5 min, R03 3 min, L38 2 min"
+    }, {
+      "language" : "English",
+      "acts" : "let 5 min pass, set the clock back 60 min",
+      "line" : "F12 is next, 14 min waiting",
+      "minutes" : "F12 14 min, L37 13 min, P13 11 min, F13 10 min, R03 8 min, L38 7 min"
+    }, {
+      "language" : "Spanish",
+      "acts" : "set the clock back 60 min, take E",
+      "line" : "Sigue F12, esperando hace 9 min",
+      "minutes" : "F12 9 min, L37 8 min, P13 6 min, F13 5 min, R03 3 min, L38 2 min, E03 0 min"
+    }, {
+      "language" : "English",
+      "acts" : "take E, drop P, drop F, add E, set the clock back 60 min",
+      "line" : "E03 is next, just arrived",
+      "minutes" : "F12 9 min, L37 8 min, P13 6 min, F13 5 min, R03 3 min, L38 2 min, E03 0 min"
+    } ]
+  }, {
+    "name" : "Turnero page 85",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is 2026-12-31 20:45 where I am"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the <control> of the Turnero project page",
+      "parameters" : [ "control" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I let 3 min pass on the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the line of who is next on the Turnero project page reads \"Sigue F12, esperando hace 12 min\""
+    }, {
+      "keyword" : "And",
+      "text" : "focus is still on the <control> of the Turnero project page",
+      "parameters" : [ "control" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the average wait on the monitor of the Turnero project page reads \"6 min\""
+    }, {
+      "keyword" : "And",
+      "text" : "the date and time on the printer's paper of the Turnero project page read \"31 dic 2026 20:43:00\""
+    }, {
+      "keyword" : "And",
+      "text" : "nothing moves on the Turnero project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has announced nothing"
+    } ],
+    "examples" : [ {
+      "control" : "first queue of the kiosk"
+    }, {
+      "control" : "jump to the kiosk"
+    }, {
+      "control" : "first queue of the desk"
+    }, {
+      "control" : "call button"
+    }, {
+      "control" : "repeat button"
+    } ]
+  }, {
+    "name" : "Turnero page 86",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the way of the Turnero project page is an ordered list of four stops"
+    }, {
+      "keyword" : "And",
+      "text" : "stop <position> of the way of the Turnero project page is \"<name>\", hands on \"<handed>\" and says \"<line>\"",
+      "parameters" : [ "position", "name", "handed", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "name" : "El tótem",
+      "handed" : "Librería",
+      "line" : "Manda la cola elegida."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "The kiosk",
+      "handed" : "Bookshop",
+      "line" : "It sends the chosen queue."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "name" : "MySQL",
+      "handed" : "37 + 1",
+      "line" : "Le suma uno al último número de esa cola."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "name" : "MySQL",
+      "handed" : "37 + 1",
+      "line" : "It adds one to the last number of that queue."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "name" : "El puente en Java",
+      "handed" : "L38",
+      "line" : "Recibe el número y le habla al driver."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "name" : "The Java bridge",
+      "handed" : "L38",
+      "line" : "It receives the number and talks to the driver."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "name" : "El papel",
+      "handed" : "Fotocopiadora del CED L38",
+      "line" : "Logo, fecha, número en grande y corte."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "name" : "The paper",
+      "handed" : "CED copy centre L38",
+      "line" : "Logo, date, the number in large type, and the cut."
+    } ]
+  }, {
+    "name" : "Turnero page 87",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of #impresora of the Turnero project page names <ticket>",
+      "parameters" : [ "ticket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the way of the Turnero project page hands on \"<queue>\", \"<sum>\", \"<ticket>\" and, on its paper, \"<ticket>\"",
+      "parameters" : [ "queue", "sum", "ticket", "ticket" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take L",
+      "ticket" : "L39",
+      "queue" : "Librería",
+      "sum" : "38 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take P",
+      "ticket" : "P14",
+      "queue" : "Programmes",
+      "sum" : "13 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "ticket" : "F14",
+      "queue" : "Fotocopias",
+      "sum" : "13 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take E",
+      "ticket" : "E03",
+      "queue" : "Orders",
+      "sum" : "2 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take A",
+      "ticket" : "A04",
+      "queue" : "Prioridad",
+      "sum" : "3 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "take R",
+      "ticket" : "R04",
+      "queue" : "Pick-up",
+      "sum" : "3 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, take E",
+      "ticket" : "E03",
+      "queue" : "Encargues",
+      "sum" : "2 + 1"
+    }, {
+      "language" : "English",
+      "acts" : "call",
+      "ticket" : "L38",
+      "queue" : "Bookshop",
+      "sum" : "37 + 1"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 4 times",
+      "ticket" : "F14",
+      "queue" : "Fotocopias",
+      "sum" : "13 + 1"
+    } ]
+  }, {
+    "name" : "Turnero page 88",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the four stops of the way of the Turnero project page stand <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "a red rule marks the bridge and the paper of the way of the Turnero project page, and no other stop, labelled \"<label>\"",
+      "parameters" : [ "label" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "one under the other",
+      "label" : "Contenedor Docker con el Ubuntu viejo"
+    }, {
+      "size" : "959x900",
+      "language" : "English",
+      "place" : "one under the other",
+      "label" : "Docker container with the old Ubuntu"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "in a row",
+      "label" : "Contenedor Docker con el Ubuntu viejo"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "place" : "in a row",
+      "label" : "Docker container with the old Ubuntu"
+    } ]
+  }, {
+    "name" : "Turnero page 89",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "paragraph <position> of how the app of the Turnero project page is made reads \"<text>\"",
+      "parameters" : [ "position", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "text" : "Qué colas ofrece el tótem, con qué letra, en qué orden y qué avisos rota el monitor: todo se cambia desde la configuración, sin tocar código."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "text" : "Which queues the kiosk offers, with which letter, in which order, and which notices the monitor rotates: all of it changes from the settings, without touching code."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "text" : "Tótem, puestos y monitor son aplicaciones web sobre una misma API. Cada puesto entra con su usuario, y el monitor pregunta cada cinco segundos a quién se llamó."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "text" : "Kiosk, desks and monitor are web apps on one API. Each desk signs in with its own user, and the monitor asks every five seconds who has been called."
+    } ]
+  }, {
+    "name" : "Turnero page 90",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the technologies of the Turnero project page are one line and not chips, \"<technologies>\"",
+      "parameters" : [ "technologies" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "technologies" : "React · Vite · Node.js · Express · MySQL · Java · Docker"
+    }, {
+      "language" : "English",
+      "technologies" : "React · Vite · Node.js · Express · MySQL · Java · Docker"
+    } ]
+  }, {
+    "name" : "Turnero page 91",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the settings of the Turnero project page show the capture \"<capture>\" in a window frame headed \"<header>\"",
+      "parameters" : [ "capture", "header" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no capture of the Turnero project page is a button"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "capture" : "Configuración de las colas que ofrece el tótem",
+      "header" : "Configuración"
+    }, {
+      "language" : "English",
+      "capture" : "Settings for the queues the kiosk offers",
+      "header" : "Settings"
+    } ]
+  }, {
+    "name" : "Turnero page 92",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the capture of the Turnero project page stands <place> the texts of the settings",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "place" : "at the right of"
+    }, {
+      "size" : "1440x900",
+      "place" : "at the right of"
+    } ]
+  }, {
+    "name" : "Turnero page 93",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "with a window <window> pixels wide the sizes of the capture of the Turnero project page state <drawn> pixels",
+      "parameters" : [ "window", "drawn" ]
+    } ],
+    "examples" : [ {
+      "window" : "390",
+      "drawn" : "348"
+    }, {
+      "window" : "768",
+      "drawn" : "726"
+    }, {
+      "window" : "959",
+      "drawn" : "917"
+    }, {
+      "window" : "960",
+      "drawn" : "514"
+    }, {
+      "window" : "1920",
+      "drawn" : "735"
+    } ]
+  }, {
+    "name" : "Turnero page 94",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page has 4 anchors besides the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has 1 anchors to #sala that open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "no anchor of the Turnero project page leads to #totem"
+    } ],
+    "examples" : [ {
+      "acts" : "take F"
+    }, {
+      "acts" : "take F, call 4 times"
+    }, {
+      "acts" : "take E, take L"
+    } ]
+  }, {
+    "name" : "Turnero page 95",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "Tab goes through the Turnero project page in this order and no other: the back link, the language toggle, the six queues of the kiosk, \"<jump>\", the six queues of the desk, the call button, the repeat button, the address button, the way back",
+      "parameters" : [ "jump" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "add L",
+      "jump" : "Volver al tótem ↑"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "jump" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "acts" : "drop P",
+      "jump" : "Back to the kiosk ↑"
+    }, {
+      "language" : "English",
+      "acts" : "take E, call",
+      "jump" : "Go to the waiting room ↓"
+    } ]
+  }, {
+    "name" : "Turnero page 96",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page has announced, politely and only, <sentences>",
+      "parameters" : [ "sentences" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take F",
+      "sentences" : "\"Tu turno es F14. Hay 2 personas antes que vos en Fotocopias.\""
+    }, {
+      "language" : "English",
+      "acts" : "take F",
+      "sentences" : "\"Your ticket is F14. There are 2 people ahead of you in Copies.\""
+    }, {
+      "language" : "English",
+      "acts" : "take E",
+      "sentences" : "\"Your ticket is E03. You are next in Orders.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "take R, take R",
+      "sentences" : "\"Tu turno es R04. Hay 1 persona antes que vos en Retiros.\" and then \"Tu turno es R05. Hay 2 personas antes que vos en Retiros.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "call",
+      "sentences" : "\"Turno F12, puesto 3.\""
+    }, {
+      "language" : "English",
+      "acts" : "call 2 times",
+      "sentences" : "\"Ticket F12, desk 3.\" and then \"Ticket P13, desk 3.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "repeat, repeat",
+      "sentences" : "\"Turno P12, puesto 3.\" and then \"Turno P12, puesto 3.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 4 times",
+      "sentences" : "\"Tu turno es F14. Hay 2 personas antes que vos en Fotocopias.\" and then \"Turno F12, puesto 3.\" and then \"Turno P13, puesto 3.\" and then \"Turno F13, puesto 3.\" and then \"F14. Te toca: pasá al puesto 3.\""
+    }, {
+      "language" : "English",
+      "acts" : "take E, add E, drop P, drop F, call, repeat",
+      "sentences" : "\"Your ticket is E03. You are next in Orders.\" and then \"E03. It's your turn: go to desk 3.\" and then \"E03. It's your turn: go to desk 3.\""
+    }, {
+      "language" : "English",
+      "acts" : "take F, take F, drop P, call 3 times",
+      "sentences" : "\"Your ticket is F14. There are 2 people ahead of you in Copies.\" and then \"Your ticket is F15. There are 3 people ahead of you in Copies.\" and then \"Ticket F12, desk 3.\" and then \"Ticket F13, desk 3.\" and then \"Ticket F14, desk 3.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, take L, let 3 min pass",
+      "sentences" : "\"Tu turno es L39. Hay 2 personas antes que vos en Librería.\""
+    } ]
+  }, {
+    "name" : "Turnero page 97",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "the next ticket of the Turnero project page comes out <where>",
+      "parameters" : [ "where" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I take F on the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page has <scrolled>",
+      "parameters" : [ "scrolled" ]
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on queue F of the kiosk of the Turnero project page"
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "where" : "whole in view",
+      "scrolled" : "not scrolled"
+    }, {
+      "reduced_motion" : "off",
+      "where" : "below the screen",
+      "scrolled" : "gone down just enough to show the ticket"
+    }, {
+      "reduced_motion" : "off",
+      "where" : "with its number cut by the foot of the screen",
+      "scrolled" : "gone down just enough to show the ticket"
+    }, {
+      "reduced_motion" : "off",
+      "where" : "with the words beside it cut by the foot of the screen",
+      "scrolled" : "gone down just enough to show the ticket"
+    }, {
+      "reduced_motion" : "on",
+      "where" : "below the screen",
+      "scrolled" : "gone down just enough to show the ticket at once"
+    }, {
+      "reduced_motion" : "on",
+      "where" : "whole in view",
+      "scrolled" : "not scrolled"
+    } ]
+  }, {
+    "name" : "Turnero page 98",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "the next ticket of the Turnero project page comes out below the screen"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page has not scrolled"
+    } ],
+    "examples" : [ {
+      "acts" : "call"
+    }, {
+      "acts" : "repeat"
+    }, {
+      "acts" : "add L"
+    }, {
+      "acts" : "drop P"
+    }, {
+      "acts" : "call, call, call"
+    } ]
+  }, {
+    "name" : "Turnero page 99",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing has been added to the room of the Turnero project page above its list or taken from it"
+    } ],
+    "examples" : [ {
+      "acts" : "take F"
+    }, {
+      "acts" : "call"
+    }, {
+      "acts" : "repeat"
+    }, {
+      "acts" : "take F, call 4 times"
+    }, {
+      "acts" : "add L, add R, call 6 times"
+    }, {
+      "acts" : "take F 87 times"
+    } ]
+  }, {
+    "name" : "Turnero page 100",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "what moves on the Turnero project page is, and is only, <moves>",
+      "parameters" : [ "moves" ]
+    } ],
+    "examples" : [ {
+      "acts" : "take F",
+      "moves" : "the paper, line by line"
+    }, {
+      "acts" : "take F, take L",
+      "moves" : "the paper, line by line"
+    }, {
+      "acts" : "call",
+      "moves" : "the tile of the ticket called"
+    }, {
+      "acts" : "repeat",
+      "moves" : "the tile of the ticket called"
+    }, {
+      "acts" : "take F, call",
+      "moves" : "the tile of the ticket called"
+    } ]
+  }, {
+    "name" : "Turnero page 101",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing moves on the Turnero project page"
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "acts" : "let 3 min pass"
+    }, {
+      "reduced_motion" : "off",
+      "acts" : "add L"
+    }, {
+      "reduced_motion" : "off",
+      "acts" : "take F, change the language"
+    }, {
+      "reduced_motion" : "off",
+      "acts" : "call, change the language"
+    }, {
+      "reduced_motion" : "on",
+      "acts" : "take F"
+    }, {
+      "reduced_motion" : "on",
+      "acts" : "call"
+    }, {
+      "reduced_motion" : "on",
+      "acts" : "repeat"
+    } ]
+  }, {
+    "name" : "Turnero page 102",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is in <other>",
+      "parameters" : [ "other" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's paper of the Turnero project page reads \"<ticket>\" and \"<standing>\", with no jump",
+      "parameters" : [ "ticket", "standing" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the monitor of the Turnero project page shows, large, <called>",
+      "parameters" : [ "called" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the desk of the Turnero project page takes, and takes only, <queues>",
+      "parameters" : [ "queues" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the queue highlighted on the kiosk of the Turnero project page is <queue>, and no other",
+      "parameters" : [ "queue" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the last act has announced nothing on the Turnero project page"
+    } ],
+    "examples" : [ {
+      "queues" : "L, P, F",
+      "queue" : "F",
+      "ticket" : "F14",
+      "standing" : "There is 1 person ahead of you in Copies.",
+      "line" : "L37 is next, 8 min waiting",
+      "acts" : "take F, add L, call, change the language",
+      "other" : "English",
+      "called" : "F12",
+      "language" : "Spanish"
+    }, {
+      "queues" : "F",
+      "queue" : "L",
+      "ticket" : "L39",
+      "standing" : "Hay 2 personas antes que vos en Librería.",
+      "line" : "Sigue F12, esperando hace 9 min",
+      "acts" : "take E, take L, drop P, change the language",
+      "other" : "Spanish",
+      "called" : "F11",
+      "language" : "English"
+    }, {
+      "queues" : "A",
+      "queue" : "A",
+      "ticket" : "A04",
+      "standing" : "It's your turn: go to desk 3.",
+      "line" : "Nobody is waiting in these queues. Add another.",
+      "acts" : "take A, add A, drop P, drop F, call, change the language",
+      "other" : "English",
+      "called" : "A04",
+      "language" : "Spanish"
+    }, {
+      "queues" : "P, F",
+      "queue" : "F",
+      "ticket" : "F14",
+      "standing" : "There are 2 people ahead of you in Copies.",
+      "line" : "F12 is next, 21 min waiting",
+      "acts" : "take F, let 12 min pass, change the language",
+      "other" : "English",
+      "called" : "F11",
+      "language" : "Spanish"
+    }, {
+      "queues" : "P, F",
+      "queue" : "R",
+      "ticket" : "R04",
+      "standing" : "There is 1 person ahead of you in Pick-up.",
+      "line" : "F12 is next, 9 min waiting",
+      "acts" : "take R, change the language, change the language",
+      "other" : "English",
+      "called" : "F11",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Turnero page 103",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is 2026-12-31 20:45 where I am"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I come back to the Turnero project page by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is as on arrival: L38 on the paper, P and F at the desk, F11 on the monitor, no queue highlighted and nothing announced"
+    }, {
+      "keyword" : "And",
+      "text" : "the line of who is next on the Turnero project page reads \"Sigue F12, esperando hace 9 min\""
+    }, {
+      "keyword" : "And",
+      "text" : "the date and time on the printer's paper of the Turnero project page read \"<date>\"",
+      "parameters" : [ "date" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I take F on the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the number on the printer's paper of the Turnero project page is F14"
+    } ],
+    "examples" : [ {
+      "acts" : "take F, take L",
+      "way" : "a reload",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "acts" : "add L, call",
+      "way" : "a reload",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "acts" : "take F, take F",
+      "way" : "the browser's back button, the page kept as I left it",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "acts" : "add L, add R, call 6 times",
+      "way" : "the browser's back button, the page kept as I left it",
+      "date" : "31 dic 2026 20:43:00"
+    }, {
+      "acts" : "let 25 min pass",
+      "way" : "the browser's back button, the page kept as I left it",
+      "date" : "31 dic 2026 21:08:00"
+    }, {
+      "acts" : "take E, drop P, let 2 min pass",
+      "way" : "a reload",
+      "date" : "31 dic 2026 20:45:00"
+    } ]
+  }, {
+    "name" : "Turnero page 104",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the storage, the cookies, the address and the history of the browser are as they were on arrival"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has sent nothing"
+    } ],
+    "examples" : [ {
+      "acts" : "take F"
+    }, {
+      "acts" : "call"
+    }, {
+      "acts" : "repeat"
+    }, {
+      "acts" : "add L"
+    }, {
+      "acts" : "let 3 min pass"
+    } ]
+  }, {
+    "name" : "Turnero page 105",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number on the printer's paper of the Turnero project page is L38"
+    }, {
+      "keyword" : "And",
+      "text" : "the line of who is next on the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the place of the date and time on the printer's paper of the Turnero project page is empty"
+    }, {
+      "keyword" : "And",
+      "text" : "every button of the kiosk and of the desk of the Turnero project page is disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "everything else on the Turnero project page is as with scripts"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "line" : "Sigue F12, esperando hace 9 min"
+    }, {
+      "language" : "English",
+      "line" : "F12 is next, 9 min waiting"
+    } ]
+  }, {
+    "name" : "Turnero page 106",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the scripts of the Turnero project page are <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every button of the kiosk and of the desk of the Turnero project page is disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "the call button of the Turnero project page keeps its gold, and P and F are drawn as pressed"
+    }, {
+      "keyword" : "And",
+      "text" : "every text of the Turnero project page reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "pointing at a disabled button of the Turnero project page shows the ordinary pointer and lights nothing up"
+    } ],
+    "examples" : [ {
+      "state" : "off",
+      "language" : "Spanish"
+    }, {
+      "state" : "off",
+      "language" : "English"
+    }, {
+      "state" : "still loading",
+      "language" : "Spanish"
+    }, {
+      "state" : "still loading",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Turnero page 107",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "it is 2026-12-31 20:45 where I am"
+    }, {
+      "keyword" : "And",
+      "text" : "the scripts of the Turnero project page are still loading"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the <control> of the Turnero project page",
+      "parameters" : [ "control" ]
+    }, {
+      "keyword" : "When",
+      "text" : "the scripts of the Turnero project page load"
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing of the Turnero project page has been drawn again"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is still on the <control> of the Turnero project page",
+      "parameters" : [ "control" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the date and time on the printer's paper of the Turnero project page read \"31 dic 2026 20:43:00\""
+    }, {
+      "keyword" : "And",
+      "text" : "every button of the kiosk and of the desk of the Turnero project page is on"
+    } ],
+    "examples" : [ {
+      "control" : "jump to the kiosk"
+    }, {
+      "control" : "back link"
+    }, {
+      "control" : "address button of the contact"
+    } ]
+  }, {
+    "name" : "Turnero page 108",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the HTML of the Turnero project page in <language> reads \"<text>\"",
+      "parameters" : [ "language", "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the HTML of the Turnero project page in <language> carries every text of its page data but the twelve of a later moment",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "text" : "Tu turno es {ticket}"
+    }, {
+      "language" : "English",
+      "text" : "Your ticket is {ticket}"
+    }, {
+      "language" : "Spanish",
+      "text" : "Sos el próximo en {queue}."
+    }, {
+      "language" : "English",
+      "text" : "You are next in {queue}."
+    }, {
+      "language" : "Spanish",
+      "text" : "Hay 1 persona antes que vos en {queue}."
+    }, {
+      "language" : "English",
+      "text" : "There is 1 person ahead of you in {queue}."
+    }, {
+      "language" : "Spanish",
+      "text" : "Hay {ahead} personas antes que vos en {queue}."
+    }, {
+      "language" : "English",
+      "text" : "There are {ahead} people ahead of you in {queue}."
+    }, {
+      "language" : "Spanish",
+      "text" : "Te toca: pasá al puesto {desk}."
+    }, {
+      "language" : "English",
+      "text" : "It's your turn: go to desk {desk}."
+    }, {
+      "language" : "Spanish",
+      "text" : "Pasar a la sala ↓"
+    }, {
+      "language" : "English",
+      "text" : "Go to the waiting room ↓"
+    }, {
+      "language" : "Spanish",
+      "text" : "Sigue {ticket}, recién llegado"
+    }, {
+      "language" : "English",
+      "text" : "{ticket} is next, just arrived"
+    }, {
+      "language" : "Spanish",
+      "text" : "Nadie espera en estas colas. Sumá otra."
+    }, {
+      "language" : "English",
+      "text" : "Nobody is waiting in these queues. Add another."
+    }, {
+      "language" : "Spanish",
+      "text" : "vos"
+    }, {
+      "language" : "English",
+      "text" : "you"
+    }, {
+      "language" : "Spanish",
+      "text" : "y {count} más"
+    }, {
+      "language" : "English",
+      "text" : "and {count} more"
+    }, {
+      "language" : "Spanish",
+      "text" : "No queda nadie esperando."
+    }, {
+      "language" : "English",
+      "text" : "Nobody is left waiting."
+    }, {
+      "language" : "Spanish",
+      "text" : "Turno {ticket}, puesto {desk}."
+    }, {
+      "language" : "English",
+      "text" : "Ticket {ticket}, desk {desk}."
+    } ]
+  }, {
+    "name" : "Turnero page 109",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Turnero project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the Turnero project page reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Turnero project page has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "take F"
+    }, {
+      "language" : "English",
+      "acts" : "take F, take L"
+    }, {
+      "language" : "Spanish",
+      "acts" : "take F, call 4 times"
+    }, {
+      "language" : "English",
+      "acts" : "drop P, drop F"
+    }, {
+      "language" : "Spanish",
+      "acts" : "add L, add R, call 6 times"
     } ]
   } ]
 }

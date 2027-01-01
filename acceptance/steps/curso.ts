@@ -13,12 +13,11 @@ import {
   type CursoClass, type CursoGroup
 } from '../oracle';
 import { parseStylesheet, specificity, mediaMatches } from './css';
-import { pixels, promisedBy, sidesIn } from './layout';
+import { pixels, sidesIn } from './layout';
 import {
   after, all, announcedSinceBack, announcements, code, fail, fire, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
-  pageKit, perform, same, sameOutside, seen, sheetValue, shown, text, textPieces, withScripts, words, type Helpers, type Language, type Scroll, type StepDefinition, type World
+  pageKit, perform, same, seen, sheetValue, shown, text, textPieces, words, type Helpers, type Language, type Scroll, type StepDefinition, type World
 } from './own-page';
-import { reachableByTab } from './pieces';
 import { typesetting } from './typeset';
 
 const ID = 'curso-inicial';
@@ -547,7 +546,6 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
   const step = (pattern: string, run: StepDefinition['run']): StepDefinition => ({ pattern: new RegExp(`^${pattern}$`), run });
 
   const contrast = courseContrast(h);
-  const contrastEverywhere = (w: World) => contrast(w, open(w).body);
 
   const RINGS: Record<string, (w: World) => Element[]> = {
     'back link': (w) => all(open(w), '.topbar a:not([data-role])'),
@@ -557,6 +555,15 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
     'way back of the contact': (w) => all(part(w, '#contacto'), 'a[href="../#curso-inicial"]')
   };
 
+  // The controls of the page, by the names a sentence gives them.
+  const named = (w: World, node: Element) => {
+    if (node === fieldOf(w)) return 'the field';
+    if (node === buttonOf(w)) return 'the button of the division';
+    if (node.matches('[data-role="language-toggle"]')) return 'the language toggle';
+    if (node.closest('.topbar')) return 'the back link';
+    if (node.matches('a[href^="mailto:"]')) return 'the address button';
+    return node.matches('a[href="../#curso-inicial"]') ? 'the way back' : `"${text(node)}"`;
+  };
   const own = ownPageSteps(h, kit, {
     parts: CURSO_PARTS,
     groundOf: (w, name) => {
@@ -615,7 +622,9 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
     oneFile: true,
     said: (w) => session(w).said,
     captures: { count: 1, of: (w) => all(appPart(w), 'img') },
-    forms: true
+    forms: true,
+    contrast,
+    tabName: named
   });
 
   const keyBoxes = (w: World, table: string, wanted: string) => {
@@ -630,23 +639,10 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
     return found.length === 1 ? found[0] : fail(`${found.length} sets of labels read "${wanted}"`);
   };
   const sidesOfPage = (w: World) => sidesBox(w, says(w).home('A'), code(w) === 'es' ? 'El aula' : 'The classroom', says(w).home('B'));
-  // The controls of the page, by the names a sentence gives them.
-  const named = (w: World, node: Element) => {
-    if (node === fieldOf(w)) return 'the field';
-    if (node === buttonOf(w)) return 'the button of the division';
-    if (node.matches('[data-role="language-toggle"]')) return 'the language toggle';
-    if (node.closest('.topbar')) return 'the back link';
-    if (node.matches('a[href^="mailto:"]')) return 'the address button';
-    return node.matches('a[href="../#curso-inicial"]') ? 'the way back' : `"${text(node)}"`;
-  };
   const isInRoom = (mode: string) => (mode === 'in the classroom' ? true : mode === 'on Webex' ? false : fail(`Unknown way to give a class "${mode}"`));
 
   const steps: StepDefinition[] = [
     // ---------- Data ----------
-    step(`the page data of the ${P} in src/core holds neither sections, figures nor actions`, (w) => {
-      open(w);
-      for (const key of ['sections', 'figures', 'actions']) if (key in data()) fail(`The data holds ${key}`);
-    }),
     step(`the part "(.+)" of the page data of the ${P} in src/core has no "(.+)"`, (w, name, key) => {
       open(w);
       const found = (data() as unknown as Record<string, Record<string, unknown>>)[name] ?? fail(`The page data has no ${name}`);
@@ -771,12 +767,6 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       same(spoken(w, button), name, 'The name of the button');
     }),
     step(`the button of the division of the ${P} reads "(.+)"`, (w, name) => same(seen(w, buttonOf(w)), name, 'The button')),
-    step(`Tab goes through the ${P} in this order and no other: (.+)`, (w, controls) => {
-      if (all(open(w), '[tabindex]').some((node) => Number(node.getAttribute('tabindex')) > 0)) fail('The page sets an order of its own for Tab');
-      const found = all(open(w).body, 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]').filter((node) => reachableByTab(w.sheet, node, w.media));
-      inPlace(w, found);
-      same(listed(found.map((node) => named(w, node))), controls, 'What Tab goes through');
-    }),
 
     // ---------- The visitor's acts, and what they do to the page ----------
     // One act with its group, or a list of acts, which a column of the Examples may give whole.
@@ -1112,22 +1102,11 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       if (file !== normalize(panel(ID).shots[0].src) || !existsSync(file)) fail(`The capture is ${file}, not the panel's`);
       h.sharedHeader(w, one(frame, '.bar'), 'window');
     }),
-    step(`with a window (\\S+) pixels wide the sizes of the capture of the ${P} state (\\S+) pixels`, (w, width, drawnAt) => {
-      w.setMedia({ width: Number(width) });
-      const sizes = one(appPart(w), 'img').getAttribute('sizes') ?? fail('The capture has no sizes');
-      const found = promisedBy(w, sizes);
-      // The widths are whole pixels of a share of the window: rounding is all they are off by.
-      if (!(Math.abs(found - Number(drawnAt)) < 1)) fail(`The sizes state ${Math.round(found)}px, not ${drawnAt}px`);
-    }),
 
     // ---------- Contrast, scripts off ----------
-    step(`every text of the ${P} reaches 4\\.5 to 1`, contrastEverywhere),
     step(`every text of the hero of the ${P} reaches 4\\.5 to 1`, (w) => contrast(w, hero(w))),
     step(`the field and the button of the ${P} are disabled`, (w) => {
       for (const node of [fieldOf(w), buttonOf(w)]) if (!node.disabled) fail(`The ${node.tagName.toLowerCase()} is not disabled`);
-    }),
-    step(`everything else on the ${P} is as with scripts`, (w) => {
-      sameOutside(w, withScripts(w, ID));
     }),
     step(`pointing at the disabled field or button of the ${P} shows the ordinary pointer and lights nothing up`, (w) => {
       const hovered = (node: Element, property: string) => {

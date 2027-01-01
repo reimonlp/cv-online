@@ -10,6 +10,8 @@ const USAGE_ROWS = 6;
 const CURSO_WEEK = /^[1-5]$/;
 // From this width the capture of Curso Inicial's app is drawn at the same size.
 const CURSO_WIDEST = 1320;
+// From this width the capture of the Turnero's settings is drawn at its widest, 735px (R51).
+const TURN_WIDEST = 1920;
 
 const nameOf = (text: string) => { const group = cursoGroup(text); return group && cursoName(group); };
 // A text none of whose beginnings is a name: typed, it never shows another month, and it is said not to exist.
@@ -39,6 +41,7 @@ export function isEquivalent(feature: Feature, candidate: Candidate): boolean {
     if (candidate.key === 'week' && uses('has the classes of the same day of week 2')) return CURSO_WEEK.test(candidate.mutated);
     if (candidate.key === 'window' && uses('the sizes of the capture')) return from >= CURSO_WIDEST && to >= CURSO_WIDEST;
   }
+  if (uses('the Turnero project page') && candidate.key === 'window' && uses('the sizes of the capture')) return from >= TURN_WIDEST && to >= TURN_WIDEST;
   // "at least N pixels high" is a floor: a lower N asks less of every row, so it can only pass more.
   if (candidate.key === 'height' && uses('pixels high') && Number.isFinite(to) && to < from) return true;
   // "from a file no wider than N pixels" is a ceiling: a higher N allows more, so it can only pass more.

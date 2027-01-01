@@ -4,7 +4,8 @@ import { dirname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { entrancePage } from '../../src/ui/entrance.mjs';
-import { withClock, type Clock } from './clock';
+import { momentIn, withClock, type Clock } from './clock';
+import { HOME_ZONE } from '../oracle';
 import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
@@ -100,6 +101,8 @@ export interface PortfolioWorld {
   scrolled: string[];
   timers: { now: number; queue: Timer[]; fired: number };
   open: (address?: string, kind?: Navigation['kind']) => void;
+  /** Runs the open project page's own module on the document as it stands: the scripts of a page that was read without them load (R60). */
+  loadModule: () => void;
   /** Where an address with no language sends the visitor (R18). */
   entrance: (address: string) => string;
   openPage: (id: string, address?: string, kind?: Navigation['kind']) => void;
@@ -238,19 +241,35 @@ export function createWorld(): PortfolioWorld {
   };
 
   world.withTimers = (run) => {
-    const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
-    Object.assign(globalThis, {
+    const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval };
+    const queued = (run: () => void, delay: number, id: number) => { world.timers.queue.push({ id, run, at: world.timers.now + delay, delay }); };
+    const clear = (id: number) => { world.timers.queue = world.timers.queue.filter((timer) => timer.id !== id); };
+    const stubs = {
       setTimeout: (run: () => void, delay = 0) => {
         nextTimer += 1;
-        world.timers.queue.push({ id: nextTimer, run, at: world.timers.now + delay, delay });
+        queued(run, delay, nextTimer);
         return nextTimer;
       },
-      clearTimeout: (id: number) => { world.timers.queue = world.timers.queue.filter((timer) => timer.id !== id); }
-    });
+      clearTimeout: clear,
+      // An interval is a timer that queues itself again, under the same number, each time it runs.
+      setInterval: (run: () => void, delay = 0) => {
+        nextTimer += 1;
+        const id = nextTimer;
+        const again = () => queued(() => { again(); run(); }, Math.max(1, delay), id);
+        again();
+        return id;
+      },
+      clearInterval: clear
+    };
+    const own = world.dom?.window as unknown as Record<string, unknown> | undefined;
+    const ofWindow = own && Object.keys(stubs).map((name) => [name, own[name]] as const);
+    Object.assign(globalThis, stubs);
+    if (own) Object.assign(own, stubs);
     const restore = world.kind === 'page' ? standIns() : undefined;
     try { return world.clock ? withClock(world.clock, run) : run(); } finally {
       restore?.();
       Object.assign(globalThis, real);
+      if (own) Object.assign(own, Object.fromEntries(ofWindow!));
     }
   };
   world.runTimer = () => {
@@ -320,6 +339,18 @@ export function createWorld(): PortfolioWorld {
       world.cssSource = linkedStyles(world.document, file).map((css) => readFileSync(css, 'utf8')).join('\n');
       world.sheet = createStylesheet(world.cssSource);
     }
+    mount(kind, kind === 'portfolio' ? 'src/main.mjs' : scriptOf(file, world.document));
+  };
+  const scriptOf = (file: string, document: Document) => {
+    const script = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+    return script ? normalize(join(dirname(file), script.replace(/\?.*$/, ''))) : undefined;
+  };
+  // The browser around the open document, and the page's own code run in it.
+  const mount = (kind: PortfolioWorld['kind'], script: string | undefined) => {
+    const { window } = world.dom;
+    const address = window.location.href;
+    // The Turnero's room runs on the visitor's clock (R51): a scenario that sets none gets one that only its own steps move.
+    if (kind === 'page' && placeOf(address).id === 'turnero') world.clock ??= { zone: HOME_ZONE, now: momentIn(HOME_ZONE, '2026-12-31 20:45') };
     world.state = { language: placeOf(address).language, panel: 0 };
     world.focused = null;
     world.viewport = { panel: 'hero', share: new Map(), elements: new Map() };
@@ -383,15 +414,20 @@ export function createWorld(): PortfolioWorld {
     world.sent = [];
     const records: MutationRecord[] = [];
     const observer = kind === 'page' ? new window.MutationObserver((found) => records.push(...found)) : undefined;
-    observer?.observe(world.document.documentElement, { subtree: true, childList: true, characterData: true });
+    observer?.observe(world.document.documentElement, { subtree: true, childList: true, characterData: true, characterDataOldValue: true });
     world.writes = () => {
       records.push(...(observer?.takeRecords() ?? []));
       return records;
     };
     world.arrived = kind === 'page' ? keptByBrowser(world) : '';
     // A fresh run of the page's own entry point for every visit.
-    const script = kind === 'portfolio' ? 'src/main.mjs' : world.document.querySelector('script[type="module"][src]')?.getAttribute('src');
-    if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, ''))), kind === 'page'));
+    if (script) world.withTimers(() => runEntry(script, kind === 'page'));
+  };
+  world.loadModule = () => {
+    const file = `${placeOf(world.dom.window.location.href).id}/index.html`;
+    world.moduleHeld = false;
+    world.kind = 'page';
+    mount('page', scriptOf(file, new JSDOM(readFileSync(file, 'utf8')).window.document));
   };
   const visit = (address: string) => {
     const target = new URL(address);

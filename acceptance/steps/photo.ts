@@ -8,8 +8,8 @@ import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_GROUNDS, KIOSK_PHOTO, PRINTED_P
 import { builtFile, builtView } from './built';
 import { declaredOn, promisedBy, sidesIn } from './layout';
 import { jpegSize, webpSize } from './photo-files';
-import { atTheRight, declaredShape, edgeToEdge, kioskAtTheRight, margins, measure, near, outOfFlow, pageCard, pagePhoto, panelCard, panelOf, panelPhoto, screenX, screenY, set } from './photo-layout';
-import { fadesAt, fadesIn, fills, groundOf, layerDrawn, layerValue, maskOf, radialOf } from './photo-paint';
+import { declaredShape, edgeToEdge, kioskAtTheRight, margins, measure, near, outOfFlow, panelCard, panelOf, panelPhoto, screenX, set } from './photo-layout';
+import { fadesAt, fills, layerDrawn, layerValue, maskOf, radialOf } from './photo-paint';
 import { SITE_ADDRESS, type PortfolioWorld as World } from './world';
 
 const fail = (message: string): never => { throw new Error(message); };
@@ -18,11 +18,15 @@ const PAGE = 'Turnero project page';
 
 // ---------- The built site ----------
 
-/** The kiosk photo of the built panel and of the built project page, with the view each was read in. */
-const bothPhotos = (w: World) => [
-  { place: PANEL, view: builtView(w, null) },
-  { place: PAGE, view: builtView(w, 'turnero') }
-].map(({ place, view }) => ({ place, view, photo: (place === PANEL ? panelPhoto : pagePhoto)(view) }));
+/** The kiosk photo's image on the built panel and on the built project page, with the view each was read in. */
+const bothImages = (w: World) => {
+  const panelView = builtView(w, null);
+  const pageView = builtView(w, 'turnero');
+  return [
+    { place: PANEL, view: panelView, img: panelPhoto(panelView).img },
+    { place: PAGE, view: pageView, img: pageView.document.querySelector('#totem img') ?? fail('The kiosk of the page has no photo') }
+  ];
+};
 
 // The file an address of a built page leads to, from the repository's root: the path the site serves it at.
 const shipped = (page: string, address: string) => normalize(join(dirname(page), address.replace(/\?.*$/, ''))).replace(`${BUILD.outputDir}/`, '');
@@ -49,12 +53,11 @@ const pageFiles = () => {
 
 // ---------- What a step checks ----------
 
-function showTheSamePart(w: World, from: string, to: string) {
+function showThePart(w: World, from: string, to: string) {
   const part = kioskPart(w.media.width);
   if (Number(from) !== part.from || Number(to) !== part.to) fail(`R51 shows x ${part.from} to ${part.to} on a ${w.media.width}px screen, not ${from} to ${to}`);
-  for (const { place, photo } of bothPhotos(w)) {
-    if (!withinAPixel(photo.across.from, part.from) || !withinAPixel(photo.across.to, part.to)) fail(`The ${place} shows x ${photo.across.from.toFixed(1)} to ${photo.across.to.toFixed(1)}, not ${part.from} to ${part.to}`);
-  }
+  const { across } = panelPhoto(builtView(w, null));
+  if (!withinAPixel(across.from, part.from) || !withinAPixel(across.to, part.to)) fail(`The ${PANEL} shows x ${across.from.toFixed(1)} to ${across.to.toFixed(1)}, not ${part.from} to ${part.to}`);
 }
 
 function shapedBeforeLoading(w: World) {
@@ -68,9 +71,8 @@ function shapedBeforeLoading(w: World) {
 function holdThePiece(w: World, piece: string, left: string, right: string, top: string, bottom: string) {
   const area = KIOSK_AREAS[piece] ?? fail(`Unknown piece "${piece}"`);
   if ([left, right, top, bottom].join() !== [area.left, area.right, area.top, area.bottom].join()) fail(`R51 puts the ${piece} at x ${area.left} to ${area.right} and y ${area.top} to ${area.bottom}`);
-  for (const { place, photo: { across, down } } of bothPhotos(w)) {
-    if (across.from > area.left || across.to < area.right || down.from > area.top || down.to < area.bottom) fail(`The ${place} shows x ${across.from.toFixed(0)} to ${across.to.toFixed(0)} and y ${down.from.toFixed(0)} to ${down.to.toFixed(0)}, which cuts the ${piece}`);
-  }
+  const { across, down } = panelPhoto(builtView(w, null));
+  if (across.from > area.left || across.to < area.right || down.from > area.top || down.to < area.bottom) fail(`The ${PANEL} shows x ${across.from.toFixed(0)} to ${across.to.toFixed(0)} and y ${down.from.toFixed(0)} to ${down.to.toFixed(0)}, which cuts the ${piece}`);
 }
 
 function showOnlyThePhoto(w: World, file: string) {
@@ -101,39 +103,31 @@ function holdOnePictureAndItsCopy(w: World, file: string, width: string, height:
     if (full.width !== Number(width) || full.height !== Number(height)) fail(`${file} is ${full.width} by ${full.height}`);
     if (small.width !== Number(copy) || !withinAPixel(small.height, (Number(copy) * Number(height)) / Number(width))) fail(`${narrow} is ${small.width} by ${small.height}, not the same picture ${copy} wide`);
   }
-  for (const { place, photo } of bothPhotos(w)) {
+  for (const { place, img } of bothImages(w)) {
     const id = place === PAGE ? 'turnero' : null;
-    const offered = candidatesOf(photo.img).map((item) => `${shipped(builtFile(id, 'es'), item.address)} ${item.width}`).sort();
+    const offered = candidatesOf(img).map((item) => `${shipped(builtFile(id, 'es'), item.address)} ${item.width}`).sort();
     const both = [`${narrow} ${copy}`, `${file} ${width}`].sort();
     if (JSON.stringify(offered) !== JSON.stringify(both)) fail(`The ${place} offers ${JSON.stringify(offered)}`);
   }
 }
 
 function downloadTheFile(w: World, width: string) {
-  for (const { place, view, photo } of bothPhotos(w)) {
-    const offered = candidatesOf(photo.img).map((item) => item.width);
-    const asked = promisedBy(view, photo.img.getAttribute('sizes') ?? fail('The image promises no sizes')) * w.density;
+  for (const { place, view, img } of bothImages(w)) {
+    const offered = candidatesOf(img).map((item) => item.width);
+    const asked = promisedBy(view, img.getAttribute('sizes') ?? fail('The image promises no sizes')) * w.density;
     const found = widthDownloaded(offered, asked);
     if (found !== Number(width)) fail(`The ${place} asks for ${asked.toFixed(0)}px and downloads the file ${found} wide, not ${width}`);
   }
 }
 
-function queuesStand(w: World, place: string, where: string) {
-  if (place !== PANEL && place !== PAGE) fail(`Unknown place "${place}"`);
-  const view = builtView(w, place === PAGE ? 'turnero' : null);
-  const photo = (place === PAGE ? pagePhoto : panelPhoto)(view);
+function queuesStandRightOfTheCard(w: World) {
+  const view = builtView(w, null);
+  const photo = panelPhoto(view);
   const queues = KIOSK_AREAS['icons and names of the six queues'];
   const [left, right] = [screenX(photo, queues.left), screenX(photo, queues.right)];
-  if (left < 0 || right > w.media.width || photo.across.from > queues.left || photo.across.to < queues.right || photo.down.from > queues.top || photo.down.to < queues.bottom) fail(`The queues of the ${place} are not whole on the screen`);
-  if (where === 'at the right of') {
-    const card = (place === PAGE ? pageCard : panelCard)(view);
-    if (left < card.right) fail(`The queues of the ${place} start at x ${left.toFixed(0)}, under the card, which ends at ${card.right.toFixed(0)}`);
-  } else if (where === 'above') {
-    if (place !== PAGE) fail('How tall the panel\'s card is depends on its text');
-    const card = pageCard(view);
-    const foot = screenY(photo, queues.bottom);
-    if (foot > card.top) fail(`The queues end at y ${foot.toFixed(0)}, under the card, which starts at ${card.top.toFixed(0)}`);
-  } else fail(`Unknown side "${where}"`);
+  if (left < 0 || right > w.media.width || photo.across.from > queues.left || photo.across.to < queues.right || photo.down.from > queues.top || photo.down.to < queues.bottom) fail(`The queues of the ${PANEL} are not whole on the screen`);
+  const card = panelCard(view);
+  if (left < card.right) fail(`The queues of the ${PANEL} start at x ${left.toFixed(0)}, under the card, which ends at ${card.right.toFixed(0)}`);
 }
 
 function nothingWashes(w: World) {
@@ -173,17 +167,6 @@ function fadesIntoTheGround(w: World, ground: string) {
   if (fills(w, box).length || layerDrawn(w, box, 'before') || layerDrawn(w, box, 'after')) fail('Something is drawn between the photo and the panel\'s ground');
 }
 
-function groundSpansAndFades(w: World) {
-  const photo = pagePhoto(w);
-  if (!near(photo.rect.left, 0) || !near(photo.rect.width, w.media.width)) fail(`The ground goes from x ${photo.rect.left} to ${photo.rect.left + photo.rect.width}`);
-  const ground = groundOf(w, photo);
-  if (ground.layer) {
-    const inset = layerValue(w, photo.box, 'before', 'inset') ?? '';
-    if (layerValue(w, photo.box, 'before', 'position') !== 'absolute' || !/^0(px)?( 0(px)?)*$/.test(inset)) fail('The ground does not fill the photo\'s box');
-  }
-  if (!fadesIn(ground.mask, ground.composite).some((fade) => fade.edge === 'foot')) fail(`The ground does not fade at its foot (mask: ${ground.mask ?? 'none'})`);
-}
-
 // ---------- Steps ----------
 
 type Side = 'left' | 'right' | 'above' | 'below' | 'behind';
@@ -196,16 +179,9 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
   };
 
   return [
-    { pattern: /^the kiosk photo of the Turnero project page's hero stands (edge to edge of the screen|at the right, beside the card|<place>)$/, run: (w: World, place: string) => {
-      if (place === 'edge to edge of the screen') edgeToEdge(w, pagePhoto(w));
-      else if (place === 'at the right, beside the card') atTheRight(w, pagePhoto(w), pageCard(w));
-      else fail(`Unknown place "${place}"`);
-    } },
-    { pattern: /^the kiosk photo of the Turnero project page's hero fades into the page at its foot$/, run: (w: World) => { fadesAt(w, pagePhoto(w), ['foot']); } },
-
-    { pattern: /^the Turnero del CED panel and the Turnero project page show the same part of the kiosk photo across, from x (.+) to x (.+) of the picture$/, run: showTheSamePart },
+    { pattern: /^the Turnero del CED panel shows this part of the kiosk photo across, from x (.+) to x (.+) of the picture$/, run: showThePart },
     { pattern: /^the kiosk photo of the Turnero del CED panel has the shape of that part before its file has loaded$/, run: shapedBeforeLoading },
-    { pattern: /^the part of the kiosk photo that the Turnero del CED panel and the Turnero project page show holds the (.+), at x (.+) to (.+) and y (.+) to (.+) of the picture$/, run: holdThePiece },
+    { pattern: /^the part of the kiosk photo that the Turnero del CED panel shows holds the (.+), at x (.+) to (.+) and y (.+) to (.+) of the picture$/, run: holdThePiece },
     { pattern: /^the Turnero del CED panel and the Turnero project page show the kiosk photo (.+), and no other photo of the kiosk$/, run: showOnlyThePhoto },
     { pattern: /^(\S+) is (.+) by (.+) pixels, with a copy (.+) pixels wide$/, run: holdOnePictureAndItsCopy },
     { pattern: /^dist\/ does not ship (.+)$/, run: (_: World, file: string) => {
@@ -215,7 +191,7 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
       if (existsSync(join(BUILD.outputDir, file))) fail(`dist/ ships ${file}`);
     } },
     { pattern: /^the Turnero del CED panel and the Turnero project page download the kiosk photo (.+) pixels wide$/, run: downloadTheFile },
-    { pattern: /^the six queues of the kiosk photo of the (.+) stand (at the right of|above|<where>) its card$/, run: queuesStand },
+    { pattern: /^the six queues of the kiosk photo of the Turnero del CED panel stand at the right of its card$/, run: queuesStandRightOfTheCard },
 
     { pattern: /^the Turnero del CED photo stands at the right of its panel, on its foot, and does not cover the whole panel$/, run: (w: World) => kioskAtTheRight(w) },
     { pattern: /^the Turnero del CED photo fades at its left and at its top$/, run: (w: World) => {
@@ -237,9 +213,6 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
     } },
     { pattern: /^the Turnero del CED photo fills the room its card leaves above it, with no empty band between the two$/, run: fillsTheRoom },
     { pattern: /^the Turnero del CED photo fades at its foot into the panel's ground (.+)$/, run: fadesIntoTheGround },
-
-    { pattern: /^the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of (.+), (.+) and (.+)$/, run: (w: World, inner: string, middle: string, outer: string) => radialOf(w, pagePhoto(w), [inner, middle, outer]) },
-    { pattern: /^that ground spans the screen edge to edge and fades into the page at its foot$/, run: groundSpansAndFades },
 
     { pattern: /^the (Turnero|Mate, Tinta y Disparate|Tareas Hogar|Pyzza!|Curso Inicial) project page in (.+) names (\S+) as its share card$/, run: (w: World, name: string, language: string, file: string) => {
       const code = language === 'Spanish' ? 'es' : language === 'English' ? 'en' : fail(`Unknown language "${language}"`);

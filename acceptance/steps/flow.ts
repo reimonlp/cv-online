@@ -13,6 +13,7 @@ import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from
 import { animates, shownElement, shownText } from './pieces';
 import { builtFile, openBuilt, type BuiltPage } from './built';
 import { cursoTexts } from './curso';
+import { turneroArriving } from './turnero';
 import { SUBJECTS, type Helpers } from './project';
 import { SITE_ADDRESS, createWorld, pageAddress, placeOf, type Navigation, type PortfolioWorld } from './world';
 
@@ -74,7 +75,8 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     'right curtain': { panel: '.curtain + .curtain', page: '.cn-curtain + .cn-curtain' }
   },
   Turnero: {
-    photo: { panel: '#turnero .work-photo img', page: '.tn-photo img' },
+    // Below 1280px the page's photo travels in its box, from 1280px the picture itself: the one that carries the name is the shared one.
+    photo: { panel: '#turnero .work-photo img', page: '.tn-photo, .tn-photo img' },
     card: { panel: '.work-copy', page: '.tn-card' },
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.eyebrow', page: '.tn-card .kicker' }
@@ -240,7 +242,9 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       // data holds the one of several pizzas with a mark where the number goes.
       const later = (ref.id === 'tareas-hogar' && TAREAS_LATER_TEXTS[language].includes(wanted))
         || (ref.id === 'pyzza' && PYZZA_LATER_TEXTS[language].includes(wanted.replace('{n}', '7')));
-      if (wanted.length >= 8 && !later && !read.includes(wanted)) fail(`The page does not hold "${wanted}"`);
+      // The Turnero's page arrives without twelve of its texts, and with the others' gaps filled with the values of the arrival (S44).
+      const held = ref.id === 'turnero' ? turneroArriving(wanted, language) ?? [] : later ? [] : [wanted];
+      for (const value of held) if (value.length >= 8 && !read.includes(value)) fail(`The page does not hold "${value}"`);
     }
   };
 
@@ -277,6 +281,12 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   const find = (view: View, selector: string, what: string) => {
     const found = Array.from(view.document.querySelectorAll(selector));
     return found.length === 1 ? found[0] : fail(`${what} matches ${found.length} elements`);
+  };
+  // A shared element that one of two nodes may draw is the one that carries the name; two that carry one are two elements.
+  const findShared = (view: View, selector: string, what: string, w: World) => {
+    const found = Array.from(view.document.querySelectorAll(selector));
+    const carrying = found.filter((node) => nameOf(view, node, w));
+    return carrying.length === 1 ? carrying[0] : find(view, selector, what);
   };
 
   // ---------- The pseudo-elements of the transition, as the stylesheet gives them ----------
@@ -391,7 +401,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const element = elements[panelElement] ?? fail(`The ${panelProject} pages share no ${panelElement}`);
       const [portfolio, page] = [portfolioRunning(w), pageView(w, subjectOf(panelProject).id)];
       const panelNode = Array.from((portfolio.document.getElementById(subjectOf(panelProject).panel) ?? fail('The panel is missing')).querySelectorAll(element.panel))[0] ?? fail(`The panel has no ${panelElement}`);
-      const pageNode = find(page, element.page, `The ${panelElement} of the page`);
+      const pageNode = findShared(page, element.page, `The ${panelElement} of the page`, w);
       const [onPanel, onPage] = [nameOf(portfolio, panelNode, w), nameOf(page, pageNode, w)];
       if (!onPanel || onPanel !== onPage) fail(`The ${panelElement} carries "${onPanel}" on the panel and "${onPage}" on the page`);
     } },
@@ -400,7 +410,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const wanted = list.split(', ');
       if (JSON.stringify(wanted) !== JSON.stringify(Object.keys(elements))) fail(`The page shares ${JSON.stringify(Object.keys(elements))}, not ${JSON.stringify(wanted)}`);
       const page = pageView(w, subjectOf(project).id);
-      const nodes = wanted.map((name) => find(page, elements[name].page, `The ${name}`));
+      const nodes = wanted.map((name) => findShared(page, elements[name].page, `The ${name}`, w));
       const carrying = named(page, w);
       if (carrying.length !== nodes.length || carrying.some((node) => !nodes.includes(node))) fail(`${carrying.length} elements carry a name: ${carrying.map((node) => node.className || node.tagName)}`);
       const names = nodes.map((node) => nameOf(page, node, w));
@@ -430,7 +440,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const panelNode = portfolio.document.getElementById(panelId) ?? fail(`The portfolio has no #${panelId}`);
       for (const [name, element] of Object.entries(elements)) {
         const node = panelNode.querySelector(element.panel) ?? fail(`The panel has no ${name}`);
-        const pageNode = find(page, element.page, `The ${name} of the page`);
+        const pageNode = findShared(page, element.page, `The ${name} of the page`, w);
         if (!nameOf(portfolio, node, w) || nameOf(portfolio, node, w) !== nameOf(page, pageNode, w)) fail(`The ${name} carries "${nameOf(portfolio, node, w)}" on the panel and "${nameOf(page, pageNode, w)}" on the page`);
       }
       if (carrying.length !== Object.keys(elements).length) fail(`${carrying.length} elements of the portfolio carry a name`);
@@ -442,7 +452,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|field|button of the division|classroom|grid|four bits|app's window|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|pizza|cut pizza|bill|menu|window|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|Pyzza!|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|field|button of the division|classroom|grid|four bits|app's window|letter board|ticket|film strip|billboard|projector's beam|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|queue|room|printer|settings|line of what to do|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|pizza|cut pizza|bill|menu|window|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|Pyzza!|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -451,7 +461,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
         'Curso Inicial': { pitch: 'main .ci-copy .pitch', field: 'main .ci-ask input', 'button of the division': 'main .ci-ask button', classroom: '#aula', grid: '#grilla', 'four bits': '#codigo', "app's window": '#original .browser' },
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
-        Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' },
+        Turnero: { queue: '#totem button', ticket: 'main [data-part="ticket"]', room: '#sala', printer: '#impresora', settings: '#configuracion', pitch: 'main .tn-card .pitch', 'line of what to do': 'main .tn-card .tn-ask' },
         'Tareas Hogar': { pitch: 'main .th-copy .pitch', 'header button': 'main .th-start a', 'row of the chore': '#tarea .th-chore', section: 'main > section:not(.th-hero)', 'phone of a section': '#pantallas figure' },
         // The band is drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
         'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' },

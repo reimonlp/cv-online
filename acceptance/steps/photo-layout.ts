@@ -1,9 +1,9 @@
-// Where the stylesheet puts the image of the kiosk photo of the Turnero (R51), on its panel and on its project page, and which part
+// Where the stylesheet puts the image of the kiosk photo of the Turnero (R51) on its panel, and which part
 // of the picture shows, worked out from what is declared for the screen of the scenario. jsdom lays nothing out, so this follows CSS
 // for the few boxes involved; what depends on how tall a text is (the top of the panel's photo below 960px) is left to the browser QA.
 import { join } from 'node:path';
 import { splitSpaces, mmToPx, withinAPixel } from '../oracle';
-import { column, declaredOn, pixels, sidesIn } from './layout';
+import { declaredOn, pixels, sidesIn } from './layout';
 import { shownElement } from './pieces';
 import { webpSize } from './photo-files';
 import type { PortfolioWorld as World } from './world';
@@ -156,6 +156,7 @@ function imageIn(w: World, img: Element, box: Element, rect: Rect): Photo {
 
 /** Where a pixel of the picture lands: x from the screen's left edge, y from the top of the photo's box. */
 export const screenX = (photo: Photo, x: number) => photo.left + ((x - photo.crop.x) / photo.crop.width) * photo.width;
+// Down the screen is read by the properties of the photo (tests/ui) alone.
 export const screenY = (photo: Photo, y: number) => (photo.top ?? fail('Where the photo stands down the screen depends on the text')) + ((y - photo.crop.y) / photo.crop.height) * photo.height;
 
 // ---------- The panel ----------
@@ -189,45 +190,12 @@ export function panelCard(w: World) {
   return { left, right: left + width };
 }
 
-// ---------- The project page ----------
-
-function pageParts(w: World) {
-  const main = column(w);
-  const hero = need(w.document, 'main .tn-hero');
-  const [box, card] = [need(hero, '.tn-photo'), need(hero, '.tn-card')];
-  if (box.querySelectorAll('img').length !== 1) fail('The hero\'s photo is not one image');
-  const margin = margins(w, hero, main.content);
-  const holder = { left: main.contentLeft + (margin.left ?? 0), width: main.content - (margin.left ?? 0) - (margin.right ?? 0) };
-  if (declaredOn(w, hero, 'display') !== 'grid' || set(w, hero, 'grid-template-columns') !== undefined) fail('The hero is not one column');
-  return { hero, box, card, img: need(box, 'img'), holder };
-}
-
-export function pagePhoto(w: World): Photo {
-  const { box, img, holder } = pageParts(w);
-  if (outOfFlow(w, box)) fail('The hero\'s photo is out of the flow');
-  const rect = photoBox(w, box, holder, set(w, box, 'justify-self'));
-  if (rect.height === undefined) fail('The hero\'s photo declares no height');
-  return imageIn(w, img, box, rect);
-}
-
-// The hero's card: across, inside the hero; down, from the foot of the photo's box, where its negative margin lifts it.
-export function pageCard(w: World) {
-  const { hero, box, card, holder } = pageParts(w);
-  if (outOfFlow(w, card) || set(w, card, 'top') !== undefined || set(w, card, 'translate') !== undefined || !(box.compareDocumentPosition(card) & 4) || set(w, card, 'order') !== undefined) fail('The card does not follow the photo in the flow');
-  const margin = margins(w, card, holder.width);
-  const width = measure(w, set(w, card, 'width') ?? set(w, card, 'max-width') ?? fail('The card declares no width'), holder.width);
-  const left = holder.left + (margin.left ?? fail('The card is not placed from the left'));
-  const gap = set(w, hero, 'row-gap') ?? set(w, hero, 'gap');
-  const top = photoBox(w, box, holder, undefined).height! + (margin.top ?? 0) + (gap === undefined ? 0 : measure(w, gap, 0));
-  return { left, right: left + width, top };
-}
-
 // ---------- The photo's place, for the steps of other modules ----------
 
-/** The page's photo edge to edge of the screen. */
+/** The photo edge to edge of the screen. */
 export const edgeToEdge = (w: World, photo: Photo) => { if (!near(photo.left, 0) || !near(photo.width, w.media.width)) fail(`The photo goes from x ${photo.left} to ${photo.left + photo.width} on a ${w.media.width}px screen`); };
 /** The photo at the right of the screen, beside the card: it may fade out under the card's edge, but its middle is past it. */
-export function atTheRight(w: World, photo: Photo, card: { left: number; right: number }) {
+function atTheRight(w: World, photo: Photo, card: { left: number; right: number }) {
   if (!near(photo.left + photo.width, w.media.width)) fail(`The photo ends at x ${photo.left + photo.width}, not at the right edge`);
   if (!(photo.left > card.left && photo.left + photo.width / 2 > card.right)) fail(`The photo starts at x ${photo.left}, not beside the card, which goes from ${card.left} to ${card.right}`);
 }
@@ -237,11 +205,4 @@ export function kioskAtTheRight(w: World) {
   atTheRight(w, photo, panelCard(w));
   if (photo.top === undefined || !near(photo.top + photo.height, w.media.height)) fail('The photo does not stand on the panel\'s foot');
   if (!(photo.left > 0.5)) fail('The photo covers the whole panel');
-}
-/** The hero's photo and card, inside the screen's width. */
-export function heroPhotoInScreen(w: World) {
-  const photo = pagePhoto(w);
-  if (photo.left < -0.5 || photo.left + photo.width > w.media.width + 0.5) fail(`The photo goes from x ${photo.left} to ${photo.left + photo.width} on a ${w.media.width}px screen`);
-  const card = pageCard(w);
-  if (card.left < 0 || card.right > w.media.width) fail(`The card goes from x ${card.left} to ${card.right} on a ${w.media.width}px screen`);
 }

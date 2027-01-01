@@ -444,7 +444,9 @@ export function sealBox({ logo, gap, padding: [top, right, bottom, left], lines,
 /** R51, "Turnero photo": the one picture of the kiosk, and the width of its copy (R15). */
 export const KIOSK_PHOTO = { file: 'assets/site/turnero-kiosk.webp', width: 1560, height: 1350, copy: 1000 };
 /** R51: the former photo, tilted and with the laptop beside the kiosk, and its copy: neither is shipped. */
-export const FORMER_KIOSK_PHOTOS = ['assets/site/turnero-ced.webp', 'assets/site/turnero-ced-720.webp'];
+export const FORMER_KIOSK_PHOTOS = ['assets/site/turnero-ced.webp', 'assets/site/turnero-ced-720.webp',
+  // R58: the captures of the monitor and of the desk, which the page draws, left the site with their narrower copies.
+  'assets/site/turnero-monitor.webp', 'assets/site/turnero-monitor-640.webp', 'assets/site/turnero-puesto.webp', 'assets/site/turnero-puesto-640.webp'];
 /** R51, "Turnero queues in sight": where the queues and the kiosk's title above them are, in the pixels of the picture. */
 export const KIOSK_AREAS: Record<string, { left: number; right: number; top: number; bottom: number }> = {
   'icons and names of the six queues': { left: 500, right: 1200, top: 608, bottom: 1112 },
@@ -771,3 +773,171 @@ export const CURSO_WITH_GAPS = {
   es: ['Ver la división B', 'El mes de M7A', CURSO_SAYS.es.shared('M6A', 'M10A'), CURSO_SAYS.es.caption('M7A'), 'Semana 1', 'A por Webex', CURSO_SAYS.es.lead('M7A'), 'turno M', 'división A', 'del 6 al 10', CURSO_SAYS.es.code('0001')],
   en: ['See division B', 'M7A\'s month', CURSO_SAYS.en.shared('M6A', 'M10A'), CURSO_SAYS.en.caption('M7A'), 'Week 1', 'A on Webex', CURSO_SAYS.en.lead('M7A'), 'shift M', 'division A', '6 to 10', CURSO_SAYS.en.code('0001')]
 };
+
+// ---------- The Turnero's room (R51), written from the spec ----------
+
+/** R51, "Turnero queues": six, in the kiosk's order, each with its full name and its short one. */
+export const TURN_QUEUES = ([
+  ['L', 'Librería', 'Librería', 'Bookshop', 'Bookshop'],
+  ['P', 'Programas', 'Programas', 'Programmes', 'Programmes'],
+  ['F', 'Fotocopias', 'Fotocopias', 'Copies', 'Copies'],
+  ['E', 'Encargues de libros', 'Encargues', 'Book orders', 'Orders'],
+  ['A', 'Embarazadas, personas con discapacidad y profesores', 'Prioridad', 'Pregnancy, disability and teaching staff', 'Priority'],
+  ['R', 'Retiro de pedidos', 'Retiros', 'Order pick-up', 'Pick-up']
+] as const).map(([letter, es, shortEs, en, shortEn]) => ({ letter: letter as string, full: { es: es as string, en: en as string }, short: { es: shortEs as string, en: shortEn as string } }));
+export const turnQueue = (letter: string) => TURN_QUEUES.find((queue) => queue.letter === letter) ?? (() => { throw new Error(`"${letter}" is no queue`); })();
+
+/** R51, "Turnero desk": the visitor's is desk 3. */
+export const TURN_DESK = 3;
+
+const MINUTE = 60000;
+/** Times are in ms from the visitor's arrival. */
+export interface TurnTicket { name: string; letter: string; number: number; arrived: number }
+export interface TurnCall { name: string; desk: number; arrived: number; waited: number }
+export interface TurnRoom {
+  /** The latest moment the room has seen: a clock set back takes nothing off a wait (R51, "Turnero time"). */
+  now: number;
+  /** First arrived first. */
+  waiting: TurnTicket[];
+  /** The latest first. */
+  calls: TurnCall[];
+  last: Record<string, number>;
+  takes: Set<string>;
+  /** The ticket on the printer's paper, and when it was taken. */
+  printed: TurnTicket;
+  /** The visitor's latest ticket, none before they take one. */
+  mine: string | null;
+}
+
+/** "Turnero tickets": the queue's letter and its number in two digits at least. */
+export const turnName = (letter: string, number: number) => `${letter}${String(number).padStart(2, '0')}`;
+
+/** "Turnero room on arrival". */
+export function turnArrival(): TurnRoom {
+  const ticket = (letter: string, number: number, minutes: number): TurnTicket => ({ name: turnName(letter, number), letter, number, arrived: -minutes * MINUTE });
+  const call = (name: string, desk: number, ago: number, waited: number): TurnCall => ({ name, desk, arrived: -(ago + waited) * MINUTE, waited });
+  return {
+    now: 0,
+    waiting: [ticket('F', 12, 9), ticket('L', 37, 8), ticket('P', 13, 6), ticket('F', 13, 5), ticket('R', 3, 3), ticket('L', 38, 2)],
+    calls: [call('F11', 2, 1, 9), call('L36', 1, 3, 7), call('P12', 3, 5, 6), call('E02', 1, 7, 5), call('A03', 2, 8, 3)],
+    last: { L: 38, P: 13, F: 13, E: 2, A: 3, R: 3 },
+    takes: new Set(['P', 'F']),
+    printed: ticket('L', 38, 2),
+    mine: null
+  };
+}
+
+export const turnClock = (room: TurnRoom, now: number) => { room.now = Math.max(room.now, now); };
+/** "Turnero time": the whole minutes gone by since the ticket arrived, never negative. */
+export const turnWaited = (room: TurnRoom, ticket: { arrived: number }) => Math.max(0, Math.floor((room.now - ticket.arrived) / MINUTE));
+
+export function turnTake(room: TurnRoom, letter: string) {
+  turnQueue(letter);
+  const number = (room.last[letter] += 1);
+  const ticket = { name: turnName(letter, number), letter, number, arrived: room.now };
+  room.waiting.push(ticket);
+  room.printed = ticket;
+  room.mine = ticket.name;
+}
+const turnFirst = (room: TurnRoom) => room.waiting.find((ticket) => room.takes.has(ticket.letter));
+/** "Turnero calls": the first that arrived among the desk's queues; false when nobody waits there. */
+export function turnCall(room: TurnRoom) {
+  const found = turnFirst(room);
+  if (!found) return false;
+  room.waiting = room.waiting.filter((ticket) => ticket !== found);
+  room.calls.unshift({ name: found.name, desk: TURN_DESK, arrived: found.arrived, waited: turnWaited(room, found) });
+  return true;
+}
+/** The last ticket desk 3 called passes to the first place, once, and its wait counts up to the new call. */
+export function turnRepeat(room: TurnRoom) {
+  const found = room.calls.find((item) => item.desk === TURN_DESK)!;
+  room.calls = [{ ...found, waited: turnWaited(room, found) }, ...room.calls.filter((item) => item !== found)];
+}
+export function turnToggle(room: TurnRoom, letter: string) {
+  if (!room.takes.delete(letter)) room.takes.add(letter);
+}
+
+/** "Turnero standing": where the visitor's ticket stands; none before they take one. */
+export function turnStanding(room: TurnRoom, language: 'es' | 'en') {
+  if (!room.mine) return null;
+  const at = room.waiting.findIndex((ticket) => ticket.name === room.mine);
+  if (at < 0) return language === 'es' ? `Te toca: pasá al puesto ${TURN_DESK}.` : `It's your turn: go to desk ${TURN_DESK}.`;
+  const { letter } = room.waiting[at];
+  const ahead = room.waiting.slice(0, at).filter((ticket) => ticket.letter === letter).length;
+  const queue = turnQueue(letter).short[language];
+  if (language === 'es') return ahead === 0 ? `Sos el próximo en ${queue}.` : ahead === 1 ? `Hay 1 persona antes que vos en ${queue}.` : `Hay ${ahead} personas antes que vos en ${queue}.`;
+  return ahead === 0 ? `You are next in ${queue}.` : ahead === 1 ? `There is 1 person ahead of you in ${queue}.` : `There are ${ahead} people ahead of you in ${queue}.`;
+}
+
+/** "Turnero next": the line under the desk's buttons, and whether the call button is on. */
+export function turnNext(room: TurnRoom, language: 'es' | 'en') {
+  const found = turnFirst(room);
+  if (!found) {
+    const line = room.waiting.length
+      ? { es: 'Nadie espera en estas colas. Sumá otra.', en: 'Nobody is waiting in these queues. Add another.' }
+      : { es: 'No queda nadie esperando.', en: 'Nobody is left waiting.' };
+    return { line: line[language], on: false };
+  }
+  const minutes = turnWaited(room, found);
+  if (!minutes) return { line: language === 'es' ? `Sigue ${found.name}, recién llegado` : `${found.name} is next, just arrived`, on: true };
+  return { line: language === 'es' ? `Sigue ${found.name}, esperando hace ${minutes} min` : `${found.name} is next, ${minutes} min waiting`, on: true };
+}
+
+/** "Turnero list": seven rows at most, the visitor's among them, and how many are not shown. */
+export function turnList(room: TurnRoom) {
+  const mine = room.waiting.findIndex((ticket) => ticket.name === room.mine);
+  const shown = room.waiting.length <= 7 ? room.waiting : mine >= 7 ? [...room.waiting.slice(0, 6), room.waiting[mine]] : room.waiting.slice(0, 7);
+  return {
+    rows: shown.map((ticket) => ({ name: ticket.name, letter: ticket.letter, minutes: turnWaited(room, ticket), mine: ticket.name === room.mine, dimmed: !room.takes.has(ticket.letter) })),
+    more: room.waiting.length - shown.length
+  };
+}
+
+/** "Turnero monitor": the last five calls, and what those five waited on average, to the nearest minute. */
+export const turnPrevious = (room: TurnRoom) => room.calls.slice(0, 5);
+export const turnAverage = (room: TurnRoom) => {
+  const five = turnPrevious(room);
+  return Math.round(five.reduce((sum, call) => sum + call.waited, 0) / five.length);
+};
+
+/** "Turnero paper": "31 dic 2026 20:43:45" / "31 Dec 2026 20:43:45", in 24 hours, at the visitor's local time. */
+const TURN_MONTHS = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+export function turnDate(instant: number, zone: string, language: 'es' | 'en') {
+  const read: Record<string, string> = {};
+  const format = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  for (const { type, value } of format.formatToParts(instant)) read[type] = value;
+  return `${Number(read.day)} ${TURN_MONTHS[language][Number(read.month) - 1]} ${read.year} ${read.hour}:${read.minute}:${read.second}`;
+}
+
+/** R51: the page's parts, in order, with the address of each (the hero has none). */
+export const TURN_PARTS = [{ name: 'hero', address: '' }, { name: 'room', address: '#sala' }, { name: 'printer', address: '#impresora' }, { name: 'settings', address: '#configuracion' }, { name: 'contact', address: '#contacto' }];
+/** "Turnero look": the ground, the wine, the red, the paper with its ink, the gold, the two greys of the hero's text and the wine of the ring on the desk. */
+export const TURN_COLOURS = ['#120812', '#490e20', '#c8102e', '#f6f1e7', '#1d1418', '#ffb91c', '#cfc0cb', '#7a1030'];
+export const TURN_GOLD = '#ffb91c';
+export const TURN_TYPEFACE_FILE = 'assets/fonts/overpass.woff2';
+/** "Turnero queues in sight": the rows of the six queues share, from top to bottom, the area of their icons and names. */
+export const turnRow = (at: number) => {
+  const { left, right, top, bottom } = KIOSK_AREAS['icons and names of the six queues'];
+  const height = (bottom - top) / TURN_QUEUES.length;
+  return { left, right, top: top + at * height, bottom: top + (at + 1) * height };
+};
+/** §7: the twelve texts that only a later moment of the room shows. */
+export const TURN_LATER_TEXTS = {
+  es: ['Tu turno es {ticket}', 'Sos el próximo en {queue}.', 'Hay 1 persona antes que vos en {queue}.', 'Hay {ahead} personas antes que vos en {queue}.', 'Te toca: pasá al puesto {desk}.', 'Pasar a la sala ↓',
+    'Sigue {ticket}, recién llegado', 'Nadie espera en estas colas. Sumá otra.', 'vos', 'y {count} más', 'No queda nadie esperando.', 'Turno {ticket}, puesto {desk}.'],
+  en: ['Your ticket is {ticket}', 'You are next in {queue}.', 'There is 1 person ahead of you in {queue}.', 'There are {ahead} people ahead of you in {queue}.', "It's your turn: go to desk {desk}.", 'Go to the waiting room ↓',
+    '{ticket} is next, just arrived', 'Nobody is waiting in these queues. Add another.', 'you', 'and {count} more', 'Nobody is left waiting.', 'Ticket {ticket}, desk {desk}.']
+};
+/** §7: the other texts with a gap to fill, each with the value of the arrival; the kiosk's names are one for each queue. */
+export function turnFilled(wanted: string, language: 'es' | 'en'): string[] {
+  const arrival = turnArrival();
+  const next = turnNext(arrival, language).line;
+  const own = language === 'es'
+    ? { 'Sacar turno: {queue}': TURN_QUEUES.map((queue) => `Sacar turno: ${queue.full.es}`), 'Puesto {desk}': [`Puesto ${TURN_DESK}`], 'Sigue {ticket}, esperando hace {minutes} min': [next] }
+    : { 'Take a ticket: {queue}': TURN_QUEUES.map((queue) => `Take a ticket: ${queue.full.en}`), 'Desk {desk}': [`Desk ${TURN_DESK}`], '{ticket} is next, {minutes} min waiting': [next] };
+  if (wanted === '{minutes} min') return turnList(arrival).rows.map((row) => `${row.minutes} min`);
+  // The lead of the printer's way names the arrival's ticket, and ends with a colon.
+  if (wanted.includes('{ticket}') && wanted.endsWith(':')) return [wanted.replace('{ticket}', arrival.printed.name)];
+  return (own as Record<string, string[]>)[wanted] ?? [wanted];
+}
+

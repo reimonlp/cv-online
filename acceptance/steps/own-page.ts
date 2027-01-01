@@ -10,7 +10,8 @@ import { coloursIn, faded, hexOf, isFocusRing, over, ratio } from '../oracle';
 import { builtFile } from './built';
 import { createStylesheet } from './css';
 import { faceOf } from './font-files';
-import { inAccessibilityTree, shownElement, shownElements, spokenText } from './pieces';
+import { promisedBy } from './layout';
+import { inAccessibilityTree, reachableByTab, shownElement, shownElements, spokenText } from './pieces';
 import { typesetting } from './typeset';
 import { createWorld, keptByBrowser, placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
@@ -155,7 +156,7 @@ export const runTimers = (w: World) => {
 
 // One act of the visitor on the page, with what it wrote in a live region and what may have moved the page. Focus on a piece
 // that is not rendered does not take, and a focused piece that goes out of view loses it, as in a browser.
-export function perform(w: World, change: () => void) {
+export function perform(w: World, change: () => void, settle: (w: World) => void = runTimers) {
   const { window } = w.dom;
   const before = new Set(liveRegions(w).filter((node) => inTree(w, node)));
   const from = w.writes().length;
@@ -171,7 +172,7 @@ export function perform(w: World, change: () => void) {
   for (const name of ['scrollTo', 'scrollBy', 'scroll'] as const) window[name] = ((...args: unknown[]) => { scrolls.push({ kind: 'window', name, args }); }) as typeof window.scrollTo;
   try {
     w.withTimers(change);
-    runTimers(w);
+    settle(w);
   } finally {
     element.focus = real.focus;
     window.Element.prototype.scrollIntoView = real.into;
@@ -300,6 +301,16 @@ export interface OwnSpec {
   captures?: { count: number; of: (w: World) => Element[] };
   /** The page asks what it needs in a form of its own, which sends nothing: it names no address. */
   forms?: boolean;
+  /** How the contrast of the page's texts is read, where what is behind some of them is not what the stylesheet declares on them. */
+  contrast?: (w: World, container: Element) => void;
+  /** The name a sentence gives a control that Tab lands on. */
+  tabName?: (w: World, node: Element) => string;
+  /** What only the scripts write, and so is not compared with the page that has none. */
+  scriptOnly?: (w: World) => Element;
+  /** The names Tab gives to a run of controls, each with how many the run has. */
+  tabRuns?: Record<string, number>;
+  /** What the page's steps keep of a visit, told that the visitor has come back to it as on arrival. */
+  returned?: (w: World) => void;
 }
 
 export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinition[] {
@@ -307,7 +318,12 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
   const { declared } = h;
   const typeset = typesetting(h);
   const { faceFor, textHolders, takesNone, groundOf } = typeset;
-  const { filled } = measures(h);
+  const { filled, inPlace, fadedTextsReach } = measures(h);
+  const contrast = spec.contrast ?? ((w: World, container: Element) => w.sheet.still(() => {
+    h.textsReachContrast(w, container, 'The page');
+    fadedTextsReach(w, container);
+  }));
+  const tabName = spec.tabName;
   const step = (pattern: string, run: StepDefinition['run']): StepDefinition => ({ pattern: new RegExp(`^${pattern}$`), run });
   const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -383,6 +399,29 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       step(`the ${P} has announced, politely and only, "([^"]+)"`, (w, wanted) => announcedOnly(w, [wanted])),
       step(`the ${P} has announced, politely and only, (<sentences>|"[^"]+"(?: and then "[^"]+")+)`, (w, list) => announcedOnly(w, quoted(list, / and then /)))
     ] : []),
+    ...(captures?.count === 1 ? [step(`with a window (\\S+) pixels wide the sizes of the capture of the ${P} state (\\S+) pixels`, (w, width, drawnAt) => {
+      open(w);
+      w.setMedia({ width: Number(width) });
+      const sizes = captures.of(w)[0].getAttribute('sizes') ?? fail('The capture has no sizes');
+      const found = promisedBy(w, sizes);
+      // The widths are whole pixels of a share of the window: rounding is all they are off by.
+      if (!(Math.abs(found - Number(drawnAt)) < 1)) fail(`The sizes state ${Math.round(found)}px, not ${drawnAt}px`);
+    })] : []),
+    // A control a row of Examples names is a capture of its own: the runtime resolves only a capture that is a whole placeholder.
+    ...(tabName ? [step(`Tab goes through the ${P} in this order and no other: (.+?)(?:, "([^"]*)"(, .+))?`, (w, before, quoted, rest) => {
+      const controls = quoted === undefined ? before : `${before}, "${quoted}"${rest}`;
+      if (all(open(w), '[tabindex]').some((node) => Number(node.getAttribute('tabindex')) > 0)) fail('The page sets an order of its own for Tab');
+      const found = all(open(w).body, 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]').filter((node) => reachableByTab(w.sheet, node, w.media));
+      inPlace(w, found);
+      const runs: { name: string; count: number }[] = [];
+      for (const name of found.map((node) => tabName(w, node))) {
+        const run = runs.at(-1);
+        if (run?.name === name && spec.tabRuns?.[name]) run.count += 1;
+        else runs.push({ name, count: 1 });
+      }
+      for (const { name, count } of runs) if (spec.tabRuns?.[name] && spec.tabRuns[name] !== count) fail(`Tab goes through ${count} of ${name}`);
+      same(runs.map((run) => run.name).join(', '), controls, 'What Tab goes through');
+    })] : []),
     ...(captures ? [step(`no capture of the ${P} is a button`, (w) => {
       const found = captures.of(w);
       if (found.length !== captures.count) fail(`The page has ${found.length} captures`);
@@ -407,6 +446,7 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
     step(`I come back to the ${P} by (.+)`, (w, way) => {
       open(w);
       (comeBack[way] ?? fail(`Unknown way "${way}"`))(w);
+      if (way !== 'a change of language') spec.returned?.(w);
     }),
 
     // ---------- Nothing announced, nothing sent ----------
@@ -425,11 +465,33 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       if (outside.length) fail(`The page holds ${outside[0].outerHTML.slice(0, 80)}`);
     }),
 
+    // ---------- Contrast, and what the page is with no script ----------
+    step(`every text of the ${P} reaches 4\\.5 to 1`, (w) => { open(w); contrast(w, w.document.body); }),
+    step(`everything else on the ${P} is as with scripts`, (w) => {
+      open(w);
+      sameOutside(w, withScripts(w, id), spec.scriptOnly);
+    }),
+
+    // ---------- The title ----------
+    step(`the title of the ${P} carries no logo`, (w) => {
+      const title = one(open(w), 'h1');
+      if (title.querySelector('img, svg, picture, i') || title.closest('a, figure')) fail('The title carries a picture');
+      for (const node of [title, ...all(title, '*')]) {
+        for (const pseudo of ['before', 'after'] as const) if (![undefined, 'none'].includes(w.sheet.value(node, 'content', w.media, { pseudo }))) fail('The title draws a mark');
+        if (/url\(/.test(declared(w, node, 'background') ?? declared(w, node, 'background-image') ?? '')) fail('The title has a picture behind it');
+      }
+    }),
+
     // ---------- Data ----------
+    step(`the page data of the ${P} in src/core holds neither sections, figures nor actions`, (w) => {
+      open(w);
+      for (const key of ['sections', 'figures', 'actions']) if (key in data()) fail(`The data holds ${key}`);
+    }),
     step(`the page data of the ${P} in src/core has the part "(.+)"`, (w, name) => {
       open(w);
       const found = (data() as unknown as Record<string, unknown>)[name];
-      if (!found || typeof found !== 'object') fail(`The page data has no ${name}`);
+      // A part is a record or a list of the page's data, or the number of the desk the visitor works (Turnero, S38).
+      if (!found || !['object', 'number'].includes(typeof found)) fail(`The page data has no ${name}`);
     }),
     step(`the page data of the ${P} in src/core holds neither sections, figures nor a callout`, (w) => {
       open(w);
@@ -479,7 +541,8 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
 
     // ---------- The parts ----------
     step(`part (\\S+) of the ${P} has the address (\\S+) and the heading "(.+)"`, (w, position, address, heading) => {
-      const found = nth(Array.from(main(w).children), position, 'part');
+      // A part is what main shows: a region only assistive technology gets is none.
+      const found = nth(Array.from(main(w).children).filter((node) => shown(w, node)), position, 'part');
       same(`#${found.id}`, address, `Part ${position}'s address`);
       same(seen(w, one(found, 'h2')), heading, `Part ${position}'s heading`);
     }),

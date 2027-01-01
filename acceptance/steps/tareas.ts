@@ -482,14 +482,6 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
       if (!textHolders(main(w)).some((node) => shown(w, node) && familyOf(w, node) === family && weightOf(w, node) === Number(weight))) fail(`No text of the page is set in the weight ${weight}`);
     }),
     step(`the label of the ${P} is in one colour, with no chapter colour`, (w) => oneColourLabel(w, one(hero(w), '.kicker'), ID)),
-    step(`the title of the ${P} carries no logo`, (w) => {
-      const title = one(open(w), 'h1');
-      if (title.querySelector('img, svg, picture, i') || title.closest('a, figure')) fail('The title carries a picture');
-      for (const node of [title, ...all(title, '*')]) {
-        for (const pseudo of ['before', 'after'] as const) if (![undefined, 'none'].includes(w.sheet.value(node, 'content', w.media, { pseudo }))) fail('The title draws a mark');
-        if (/url\(/.test(declared(w, node, 'background') ?? declared(w, node, 'background-image') ?? '')) fail('The title has a picture behind it');
-      }
-    }),
     step(`the header phone of the ${P} sits (at the right of|under|<place>) the copy`, (w, place) => {
       if (place !== 'at the right of' && place !== 'under') fail(`Unknown place "${place}"`);
       const figure = one(hero(w), 'figure');

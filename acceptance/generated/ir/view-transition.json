@@ -884,25 +884,25 @@
       "piece" : "section"
     }, {
       "project" : "Turnero",
-      "piece" : "call"
+      "piece" : "queue"
     }, {
       "project" : "Turnero",
-      "piece" : "section"
+      "piece" : "ticket"
     }, {
       "project" : "Turnero",
-      "piece" : "monitor"
+      "piece" : "room"
     }, {
       "project" : "Turnero",
-      "piece" : "receipt"
+      "piece" : "printer"
     }, {
       "project" : "Turnero",
-      "piece" : "figure"
+      "piece" : "settings"
     }, {
       "project" : "Turnero",
       "piece" : "pitch"
     }, {
       "project" : "Turnero",
-      "piece" : "header button"
+      "piece" : "line of what to do"
     }, {
       "project" : "Pyzza!",
       "piece" : "pitch"
