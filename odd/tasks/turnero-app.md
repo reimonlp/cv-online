@@ -10,7 +10,7 @@ The Turnero del CED page redesigned from its content. Package: `docs/pipeline/pa
 ## Tasks
 
 - [x] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: both languages, captures at desktop and phone; stop for the approval.
-- [ ] **T2** (S1) the BDD pipeline, from spec-writer to qa.
+- [x] **T2** (S1) the BDD pipeline, from spec-writer to qa.
 
 ## Log
 
@@ -20,3 +20,4 @@ The Turnero del CED page redesigned from its content. Package: `docs/pipeline/pa
 - **L4** (2026-12-31) Analyst (`bd540eb`) done, with its one question answered by the user (package, D47): on to the rules.
 - **L5** (2026-12-31) Rules (`2af92bb`) and the 90 scenarios of the page (`6607121`) done, with QA Flow 38 rewritten. They wait for the approval before core.
 - **L6** (2026-12-31) Scenarios approved by the user («si»): on to core, in `wt/pipeline`.
+- **L7** (2027-01-01) Implementation done and synced (`4355987`): core `c94adfa`, acceptance `6cf6de4`, ui `be3aaea`, cleaner `7de440f`, architect `7c0d33a`, hardener `abc7bf9`, qa `4355987`. The share cards no longer cut a line at their foot. Waiting for the owner's go to push and to delete `feat/turnero-page-flow`.

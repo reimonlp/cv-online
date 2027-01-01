@@ -21,8 +21,8 @@ try {
   for (const [path, output] of cards.filter(([, file]) => !process.argv[2] || file.includes(process.argv[2]))) {
     mkdirSync(dirname(output), { recursive: true });
     await tab.open(`${server.origin}/${path}`);
-    // Controls say nothing in a picture.
-    await tab.evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .topbar > *, .progress { visibility: hidden !important; }</style>')`);
+    // Controls say nothing in a picture, and the foot of the card would cut the Turnero's line under its ticket in half.
+    await tab.evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .topbar > *, .progress, .tn-yours ~ * { visibility: hidden !important; }</style>')`);
     await new Promise((done) => setTimeout(done, 800));
     const png = join(folder, 'card.png');
     writeFileSync(png, await tab.screenshot());
