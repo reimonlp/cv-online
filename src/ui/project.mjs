@@ -689,43 +689,140 @@ function bddLayout(document, page, language) {
   ];
 }
 
-// Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, with
-// the copy as the panel's floating card at its bottom left, its facts as a printed list of it. Every
-// section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
-// works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
+// Turnero del CED (R51): the page does what the system does. The kiosk of the photo gives a ticket, the visitor's desk calls it
+// and the room's monitor shows it; then the way of that number to the paper. Each part is drawn from core/queue's room.
+const queueName = (page, letter, language) => page.queues[letter].name[language];
+const shortQueue = (page, letter, language) => (page.queues[letter].short ?? page.queues[letter].name)[language];
+const mineSaid = (page, mine, language) => {
+  const { ticket } = page;
+  if (mine.called) return filled(ticket.called[language], { desk: mine.desk });
+  const line = ['none', 'one'][mine.ahead] ?? 'many';
+  return filled(ticket.ahead[line][language], { ahead: mine.ahead, queue: shortQueue(page, mine.queue, language) });
+};
+
+// The paper as the printer leaves it: the logo, the date and time, and the number. Its date is written by ui/room, which has a clock.
+const roomTicket = (document, page, { printed }, language, printedAt = '') => h(document, 'div', { class: 'tn-paper', 'data-part': 'ticket' },
+  h(document, 'p', {}, page.ticket.logo[language]),
+  h(document, 'p', { 'data-role': 'printed-at' }, printedAt),
+  h(document, 'p', { class: 'tn-number' }, printed.name));
+
+const roomTurn = (document, page, { mine }, language) => h(document, 'div', { class: 'tn-turn', 'data-part': 'turn' },
+  h(document, 'p', { class: 'tn-yours' }, mine ? filled(page.ticket.mine[language], { ticket: mine.name }) : page.ticket.last[language]),
+  h(document, 'p', {}, mine ? mineSaid(page, mine, language) : page.ticket.invite[language]),
+  mine && link(document, page.ticket.toRoom, language, { class: 'tn-jump' }));
+
+function roomMonitor(document, page, { monitor: { current, previous, average } }, language) {
+  const words = page.room.monitor;
+  return h(document, 'div', { class: 'tn-monitor', role: 'group', 'aria-label': words.label[language], 'data-part': 'monitor' },
+    h(document, 'div', { class: 'tn-now' },
+      h(document, 'p', { class: 'tn-sign' }, emphasised(document, words.head[language], page.highlight[language])),
+      h(document, 'dl', {},
+        h(document, 'div', {}, h(document, 'dt', {}, words.desk[language]), h(document, 'dd', {}, String(current.desk))),
+        h(document, 'div', {}, h(document, 'dt', {}, words.ticket[language]), h(document, 'dd', { class: 'is-ticket' }, current.name))),
+      h(document, 'p', { class: 'tn-notice' }, words.notice[language])),
+    h(document, 'div', { class: 'tn-before' },
+      h(document, 'h3', {}, words.previous[language]),
+      h(document, 'ol', {}, previous.map((ticket) => h(document, 'li', {},
+        h(document, 'span', {}, h(document, 'small', {}, words.desk[language], ' '), String(ticket.desk)), ' ', h(document, 'b', {}, ticket.name)))),
+      h(document, 'p', {}, words.average[language], ' ', h(document, 'b', {}, filled(page.room.counter.minutes[language], { minutes: average })))));
+}
+
+const roomStatus = (document, page, { mine }, language) => h(document, 'p', { class: mine?.called ? 'tn-status is-called' : 'tn-status', 'data-part': 'status' },
+  mine && h(document, 'b', {}, mine.name), ' ',
+  h(document, 'span', {}, mine ? mineSaid(page, mine, language) : page.room.none[language]), ' ',
+  !mine && link(document, page.room.toKiosk, language, { class: 'tn-jump' }));
+
+const nextSaid = ({ room: { counter } }, { next, waiting }, language) => {
+  if (!next) return counter.nobody[language];
+  const { minutes } = waiting.find(({ name }) => name === next.name);
+  return filled((minutes ? counter.next : counter.justNow)[language], { ticket: next.name, minutes });
+};
+// The longest list the desk shows; the rest is counted.
+const LISTED = 7;
+function roomWaiting(document, page, sheet, language) {
+  const { counter } = page.room;
+  const { waiting } = sheet;
+  const rest = waiting.length - LISTED;
+  return h(document, 'div', { class: 'tn-waiting', 'data-part': 'waiting' },
+    h(document, 'p', { class: 'tn-next' }, nextSaid(page, sheet, language)),
+    waiting.length ? h(document, 'table', {},
+      h(document, 'caption', {}, counter.list[language]),
+      h(document, 'thead', {}, h(document, 'tr', {}, ['ticket', 'queue', 'wait'].map((column) => h(document, 'th', { scope: 'col' }, counter.columns[column][language])))),
+      h(document, 'tbody', {}, waiting.slice(0, LISTED).map((ticket) => h(document, 'tr', { class: [ticket.served ? 'is-served' : 'is-other', ticket.mine && 'is-mine'].filter(Boolean).join(' ') },
+        h(document, 'th', { scope: 'row' }, ticket.name),
+        h(document, 'td', {}, shortQueue(page, ticket.queue, language), ticket.mine && ' ', ticket.mine && h(document, 'mark', {}, counter.you[language])),
+        h(document, 'td', {}, filled(counter.minutes[language], { minutes: ticket.minutes }))))))
+      : h(document, 'p', {}, counter.empty[language]),
+    rest > 0 && h(document, 'p', { class: 'tn-more' }, filled(counter.more[language], { count: rest })));
+}
+
+// The way of the ticket in view: what each stop hands to the next one, as it is.
+function roomPath(document, page, { printed }, language) {
+  const { stops, container } = page.print;
+  const stop = (id, ...handed) => h(document, 'li', { class: `is-${id}` },
+    h(document, 'h3', {}, stops[id].title[language]), h(document, 'div', { class: 'tn-handed' }, ...handed), h(document, 'p', {}, stops[id].text[language]));
+  return h(document, 'div', { class: 'tn-path', 'data-part': 'path' },
+    h(document, 'p', { class: 'tn-lead' }, filled(page.print.lead[language], { ticket: printed.name })),
+    h(document, 'ol', {},
+      stop('kiosk', h(document, 'span', {}, shortQueue(page, printed.queue, language))),
+      stop('base', h(document, 'span', {}, `${printed.number - 1} + 1`)),
+      stop('bridge', h(document, 'span', {}, printed.name)),
+      stop('paper', h(document, 'span', { class: 'tn-stub' }, h(document, 'small', {}, page.ticket.logo[language]), h(document, 'b', {}, printed.name)))),
+    h(document, 'p', { class: 'tn-container' }, container[language]));
+}
+
+export const ROOM_PARTS = { ticket: roomTicket, turn: roomTurn, monitor: roomMonitor, status: roomStatus, waiting: roomWaiting, path: roomPath };
+export const takenSaid = (page, { mine }, language) => `${filled(page.ticket.mine[language], { ticket: mine.name })}. ${mineSaid(page, mine, language)}`;
+export const calledSaid = (page, { monitor: { current }, mine }, language) =>
+  (mine?.called && mine.name === current.name ? `${mine.name}. ${mineSaid(page, mine, language)}` : filled(page.room.said[language], { ticket: current.name, desk: current.desk }));
+
+// The queues of the kiosk, each over its own row of the photo. Without scripts they stay off, as nothing would answer them.
+const kioskQueues = (document, page, language) => h(document, 'div', { class: 'tn-queues', role: 'group', 'aria-label': page.kiosk.ask[language] },
+  Object.keys(page.queues).map((letter) => h(document, 'button', {
+    type: 'button', disabled: true, 'data-queue': letter, 'aria-label': filled(page.kiosk.take[language], { queue: queueName(page, letter, language) })
+  }, language === 'es' ? null : h(document, 'span', {}, queueName(page, letter, language)))));
+
+const roomCounter = (document, page, language) => {
+  const { counter } = page.room;
+  return h(document, 'div', { class: 'tn-desk', role: 'group', 'aria-labelledby': 'puesto-title' },
+    h(document, 'h3', { id: 'puesto-title' }, filled(counter.title[language], { desk: page.desk })),
+    h(document, 'fieldset', {}, h(document, 'legend', {}, counter.attends[language]),
+      Object.keys(page.queues).map((letter) => h(document, 'button', {
+        type: 'button', disabled: true, 'data-attend': letter, 'aria-pressed': String(page.first.attends.includes(letter)), 'aria-label': queueName(page, letter, language)
+      }, h(document, 'b', {}, letter), h(document, 'small', {}, shortQueue(page, letter, language))))),
+    h(document, 'p', { class: 'tn-calls' },
+      h(document, 'button', { type: 'button', class: 'btn', disabled: true, 'data-role': 'call' }, counter.call[language]),
+      h(document, 'button', { type: 'button', class: 'btn outline', disabled: true, 'data-role': 'again' }, counter.again[language])),
+    roomWaiting(document, page, page.first, language));
+};
+
 function turneroLayout(document, page, language) {
-  const problem = sectionOf(page, 'problem');
-  const how = sectionOf(page, 'advisor');
-  const screens = sectionOf(page, 'app');
-  const printing = sectionOf(page, 'safety');
-  const stack = sectionOf(page, 'stack');
-  // The monitor's call: the section's number on a white tile, decoration; the name line carries the text.
-  const call = (section) => {
-    const { word, number } = sectionCall(page, section);
-    return h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' }, h(document, 'small', {}, word[language]), h(document, 'b', {}, number));
-  };
-  const head = (section) => [call(section), ...heading(document, section, language)];
+  const { kiosk, room, print, made } = page;
+  const drawn = (part) => ROOM_PARTS[part](document, page, page.first, language);
+  const section = ({ id, title }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
+    h(document, 'div', { class: 'tn-inner' }, h(document, 'h2', { id: `${id}-title` }, title[language]), ...children));
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
-      // The kiosk photo and its description are one record of the data, held by how it works.
-      h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager' }, SITE)),
       h(document, 'div', { class: 'tn-card' },
         label(document, page, language, 'kicker'),
         headline(document, page, language),
         pitch(document, page, language),
-        // The facts as a printed list of the card, one per line, as a ticket would print them: no boxes of figures.
-        facts(document, 'tn-facts', page.figures, language),
-        actions(document, page.actions, language))),
-    h(document, 'div', { class: 'tn-room' },
-      part(document, problem, 'tn-problem', head(problem), body(document, problem, language)),
-      part(document, how, 'tn-how',
-        h(document, 'div', {}, head(how), stages(document, how.steps, language)),
-        h(document, 'figure', { class: `${stillClass(page.capture)} tn-monitor` }, still(document, page.capture, language))),
-      part(document, screens, 'tn-app', BODIES.app(document, screens, language, head(screens)).flat()),
-      part(document, printing, 'tn-ticket',
-        h(document, 'div', {}, head(printing), lead(document, printing, language)),
-        titledList(document, 'ol', 'tn-receipt', printing.cuts, language)),
-      part(document, stack, 'tn-stack', BODIES.stack(document, stack, language, head(stack)).flat())),
+        h(document, 'p', { class: 'tn-ask' }, kiosk.ask[language])),
+      h(document, 'div', { class: 'tn-kiosk', id: kiosk.id },
+        h(document, 'div', { class: 'tn-photo' }, image(document, kiosk.photo.src, kiosk.photo.alt[language], { loading: 'eager' }, SITE), kioskQueues(document, page, language)),
+        h(document, 'div', { class: 'tn-printer' }, h(document, 'div', { class: 'tn-slot' }, drawn('ticket')), drawn('turn')))),
+    h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' }),
+    section(room, 'tn-room',
+      h(document, 'p', { class: 'tn-lead' }, room.lead[language]),
+      h(document, 'div', { class: 'tn-floor' }, h(document, 'div', { class: 'tn-wall' }, drawn('monitor'), drawn('status')), roomCounter(document, page, language))),
+    section(print, 'tn-print', drawn('path')),
+    h(document, 'section', { class: 'tn-made', id: made.id, 'aria-labelledby': `${made.id}-title` },
+      h(document, 'div', { class: 'tn-inner' },
+        h(document, 'div', {},
+          h(document, 'h2', { id: `${made.id}-title` }, made.title[language]),
+          made.texts.map((text) => h(document, 'p', { class: 'tn-lead' }, text[language])),
+          h(document, 'p', { class: 'tn-with' }, made.chips.map((chip) => chip[language]).join(' · '))),
+        h(document, 'figure', {}, still(document, page.capture, language, { sizes: '(min-width: 960px) 58vw, 100vw' })))),
     contact(document, page.contact, language)
   ];
 }

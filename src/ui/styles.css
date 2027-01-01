@@ -370,13 +370,13 @@ a { color: inherit; }
    placed by where they are in it, from 32 % to 77 % of its width. Its aspect-ratio is the part it shows, the whole of it or
    less where there is no room, the same on both: the photo has its shape before its file loads, and keeps it when it
    travels from one to the other. */
-:is(#turnero .work-photo, .tn-photo) img { height: auto; aspect-ratio: 1560 / 1350; object-fit: cover; }
+#turnero .work-photo img { height: auto; aspect-ratio: 1560 / 1350; object-fit: cover; }
 @media (max-width: 959px) {
-  :is(#turnero .work-photo, .tn-photo) img { width: 100%; aspect-ratio: 1219 / 1350; object-position: 95.7% 0; mask: linear-gradient(#000 84%, #0000); }
+  #turnero .work-photo img { width: 100%; aspect-ratio: 1219 / 1350; object-position: 95.7% 0; mask: linear-gradient(#000 84%, #0000); }
 }
 /* Up to the end of the kiosk's title: what is at its right would make the queues smaller. */
 @media (min-width: 960px) and (max-width: 1279px) {
-  :is(#turnero .work-photo, .tn-photo) img { aspect-ratio: 1240 / 1350; object-position: 0 0; }
+  #turnero .work-photo img { aspect-ratio: 1240 / 1350; object-position: 0 0; }
 }
 /* Under 960px the photo takes the room the copy leaves above it, whatever it is. The kiosk's screen stands in the middle,
    or lower where the language button would cover it, and always with its last queue above the card. */
@@ -2462,7 +2462,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#bdd-pipeline.flowing .kicker, .bd-copy .kicker) { view-transition-name: bd-kicker; }
 :is(#bdd-pipeline.flowing .loop, .bd-case .loop) { view-transition-name: bd-loop; }
 :is(#bdd-pipeline.flowing .ghost, .bd-ghost) { view-transition-name: bd-ghost; }
-:is(#turnero.flowing .work-photo img, .tn-photo img) { view-transition-name: tn-photo; }
+#turnero.flowing .work-photo img { view-transition-name: tn-photo; }
+/* From 1280px the panel and the page both draw the whole photo: the picture itself travels, its queues on themselves. */
+@media (max-width: 1279px) { .tn-photo { view-transition-name: tn-photo; } }
+@media (min-width: 1280px) { .tn-photo img { view-transition-name: tn-photo; } }
 :is(#turnero.flowing .work-copy, .tn-card) { view-transition-name: tn-card; }
 :is(#turnero.flowing h2, .room-page h1) { view-transition-name: tn-title; }
 :is(#turnero.flowing .eyebrow, .tn-card .kicker) { view-transition-name: tn-kicker; }

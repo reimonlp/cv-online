@@ -101,25 +101,13 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) .kicker { color: var(--soft); }
-:is(.germinator, .turnero, .reibot, .menu) .block { border-color: var(--edge); }
-:is(.germinator, .turnero, .reibot, .menu) :is(.block > p, .stages > li) { color: var(--text); }
+:is(.germinator, .reibot, .curso-inicial, .cinema, .pyzza, .menu) .kicker { color: var(--soft); }
+:is(.germinator, .reibot, .menu) .block { border-color: var(--edge); }
+:is(.germinator, .reibot, .menu) :is(.block > p, .stages > li) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
 
-/* Turnero del CED (R51): the near-black of its panel with a plum glow and its orchid accent. */
-body.turnero {
-  --c: #d986cf;
-  --edge: #3d2a40;
-  --text: #ddd3de;
-  --soft: #c4b6c6;
-  background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812;
-}
-.turnero .topbar { background: linear-gradient(#120812 70%, #12081200); }
-.turnero .btn { color: #1a0b19; }
-.turnero .btn.outline { color: var(--c); }
-.turnero .btn.outline:hover { background: #d986cf1a; }
 /* reiBOT: the near-black of its panel with a deep red glow, its signal red and the eye of its avatar. */
 body.reibot {
   --c: #ff5a45;
@@ -205,7 +193,7 @@ body.menu {
 .tv-panel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
 .tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
-:is(.turnero, .cinema) .views li { grid-template-columns: minmax(0, 1fr); }
+.cinema .views li { grid-template-columns: minmax(0, 1fr); }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
 .still { width: min(230px, 70%); margin: 28px auto 0; }
 :is(.still, .views figure) img { display: block; width: 100%; height: auto; }
@@ -243,7 +231,7 @@ body.menu {
   .tier { grid-template-columns: minmax(0, 1fr) 230px; padding: 22px 24px; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.germinator .views { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-  body:is(.turnero, .cinema) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  body.cinema .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
 }
 
@@ -506,7 +494,7 @@ body.disparate {
 .part h3 { margin: 0 0 4px; font-size: 16px; color: #fff; }
 .part li p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
 :is(.bot-page, .pizza-page) code { padding: 1px 6px; border: 1px solid var(--edge); border-radius: 6px; background: #0006; color: var(--c); font: 13px var(--font-mono); }
-:is(.bot-page, .pizza-page, .board-page, .room-page, .recipe-page) .cta { margin-top: 72px; }
+:is(.bot-page, .pizza-page, .board-page, .recipe-page) .cta { margin-top: 72px; }
 
 /* reiBOT: the rings of its panel run behind the whole page; the phone stays beside the story from 960px. */
 .bot-page { position: relative; display: grid; max-width: 1180px; }
@@ -898,52 +886,235 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .bd-phases .is-loop::after { content: ""; position: absolute; top: calc(100% + 1px); right: 50%; width: calc(100% + 30px); height: 24px; border: 1.5px dashed #34d39988; border-top: 0; border-radius: 0 0 12px 12px; }
 }
 
-/* Turnero del CED: the copy centre's waiting room. The kiosk photo heads the page as on the panel, the copy
-   floats on its foot as the panel's card, its facts a printed list of it; every section is called as on the
-   room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
-.room-page { --wine: #6b1530; --gold: #f5c04a; }
-.tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
-/* The photo shows its six queues as on the panel (styles.css): above the card below 960px, beside it from there. Below, it stands at the top of its box
-   unless that would leave the kiosk's screen off the middle or, first of all, its last queue under the card. */
-.tn-photo { --card: calc(max(20px, 50vw - 560px) + 560px); position: relative; height: calc(clamp(300px, 62vh, 640px) + 60px); margin-top: -60px; overflow: hidden; container-type: size; }
-.tn-photo img { position: absolute; inset: min(0px, 50cqh - 30px - 63.2cqw, 100cqh - 132px - 91.3cqw) 0 auto; filter: saturate(.96) contrast(1.03); }
-.tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
-.tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
-.tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
-.tn-card .actions .btn:not(.outline) { background: var(--c); color: #1a0b19; }
-.tn-facts { display: grid; gap: 4px; margin: 0 0 22px; padding: 12px 0; list-style: none; border-block: 1px dashed #d986cf55; color: #cdbfd2; font: 12.5px/1.5 var(--font-mono); }
-.tn-facts li { position: relative; padding-left: 18px; }
-.tn-facts li::before { content: "›" / ""; position: absolute; left: 2px; color: #d986cf; }
-.tn-facts b { color: #fff; font-weight: 700; }
-.tn-room > .part { padding-top: 72px; }
-/* A jump leaves the section's call whole under the top bar, with its name line and heading. */
-.tn-room .part h2 { scroll-margin-top: 92px; }
-.tn-call { display: inline-flex; align-items: stretch; margin: 0 0 14px; border-radius: 6px; overflow: hidden; background: var(--wine); box-shadow: 0 8px 20px #0007; }
-.tn-call small { display: grid; place-items: center; padding: 0 10px; color: var(--gold); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-.tn-call b { margin: 4px; padding: 2px 10px; border-radius: 3px; background: #fff; color: #c8102e; font: 800 20px/1.2 var(--font-mono); }
-.tn-room .tag { color: var(--c); }
-.tn-how .stages > li::before { border-color: var(--c); color: var(--c); }
-.tn-how .still.wide.tn-monitor { width: 100%; max-width: none; margin: 28px 0 0; }
-.tn-monitor .tv { width: 100%; }
-.tn-ticket { display: grid; gap: 28px; }
-.tn-receipt { width: min(360px, 100%); margin: 0; padding: 22px 22px 30px; list-style: none; counter-reset: line; background: #f6f1e7; color: #1d1418; box-shadow: 0 20px 44px #0009; mask: radial-gradient(circle 7px at 50% 100%, #0000 98%, #000) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat; font-family: var(--font-mono); }
-.tn-receipt li { padding: 12px 0; border-bottom: 1px dashed #1d141866; counter-increment: line; }
-.tn-receipt li:last-child { border-bottom: 0; }
-.tn-receipt h3 { margin: 0 0 4px; color: #1d1418; font: 700 14px var(--font-mono); text-transform: uppercase; }
-.tn-receipt h3::before { content: counter(line, decimal-leading-zero) " · " / ""; color: #c8102e; }
-.tn-receipt p { margin: 0; color: #3a2c33 !important; font-size: 13.5px !important; line-height: 1.5; }
-.tn-receipt::after { content: "F13" / ""; display: block; margin-top: 14px; padding-top: 14px; border-top: 2px solid #1d1418; color: #1d1418; font: 800 56px/1 var(--font-mono); text-align: center; letter-spacing: .04em; }
+/* ---------- Turnero del CED (R51): the three sides of one counter ----------
+   Each part looks like the machine that stood there: the photo of the kiosk, whose queues work; the monitor, wine, gold and
+   white tiles; the desk's light screen under its wine bar; and the printer's paper. Overpass comes from road signs, drawn to
+   be read from afar. */
+
+@font-face { font-family: "Overpass"; font-weight: 400 900; font-display: swap; src: url("../../assets/fonts/overpass.woff2") format("woff2"); }
+
+body.turnero {
+  --c: #ffb91c;
+  --ground: #120812;
+  --wine: #490e20;
+  --red: #c8102e;
+  --paper: #f6f1e7;
+  --ink: #1d1418;
+  --text: #f3eaf0;
+  --soft: #cfc0cb;
+  --edge: #ffffff26;
+  --font: "Overpass", system-ui, sans-serif;
+  --font-display: var(--font);
+  overflow-x: clip;
+  background: var(--ground);
+  color: var(--text);
+}
+.turnero :focus-visible, .turnero .btn:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ground); }
+.turnero .topbar { padding-inline: 20px; background: linear-gradient(#120812 60%, #12081200); }
+.turnero .topbar .back { color: var(--text); font: 600 16px var(--font); }
+.turnero .topbar .back:hover { color: var(--c); }
+.turnero .topbar [data-role="language-toggle"] { border-color: #ffffff80; background: #1208128c; color: var(--text); }
+.turnero main { max-width: none; padding: 0; }
+.turnero :is(h1, h2, h3) { margin: 0; color: inherit; font-family: var(--font); letter-spacing: -.02em; }
+.turnero h2 { max-width: 17em; font-size: clamp(34px, 4.2vw, 58px); font-weight: 900; line-height: 1.02; text-wrap: balance; }
+.turnero .btn { min-height: 48px; padding: 4px 22px 0; color: #2a0510; font: 800 17px var(--font); }
+.turnero .btn.outline { border-color: #ffffff80; color: var(--text); }
+.turnero .btn.outline:hover { border-color: #fff; background: #ffffff14; }
+.tn-inner { max-width: 1320px; box-sizing: border-box; margin: 0 auto; padding-inline: 20px; }
+.project .tn-lead { max-width: 38em; margin: 16px 0 0; color: inherit; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.5; }
+.tn-jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--c); font-weight: 700; text-underline-offset: 4px; }
+
+/* The kiosk. `--u` is one pixel of the photo as it is drawn, so a queue's button lies on its row at any width: never under
+   44px tall. A phone holds the photo by the end of the longest name (x 1200) and shows its rows edge to edge. */
+.tn-hero { --u: max(.53px, .068vw); position: relative; overflow: hidden; padding-bottom: 48px; }
+.tn-card { position: relative; z-index: 2; box-sizing: border-box; max-width: 640px; padding: 4px 20px 0; }
+.turnero .kicker { width: fit-content; margin: 0 0 8px; color: var(--soft); font: 600 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; }
+.turnero .kicker .chapter { color: var(--c); }
+.room-page h1 { font-size: clamp(44px, 12.6vw, 84px); font-weight: 900; line-height: .92; letter-spacing: -.035em; text-wrap: balance; }
+.room-page h1 em { font-style: normal; color: var(--c); }
+.project.turnero .pitch { max-width: 33em; margin: 14px 0 0; color: var(--text); font-size: 16.5px; line-height: 1.45; }
+.project .tn-ask { margin: 14px 0 16px; color: var(--c); font-size: 17px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.tn-photo { --from: 556; --to: 1205; position: relative; height: calc((var(--to) - var(--from)) * var(--u)); overflow: hidden; }
+.tn-photo img, .tn-queues { position: absolute; }
+.tn-photo img { top: calc(var(--from) * -1 * var(--u)); right: var(--right); width: calc(1560 * var(--u)); max-width: none; height: auto; }
+.tn-photo { --right: calc(-1 * clamp(0px, 360 * var(--u) - max(0px, (100vw - 430px) * .66), 360 * var(--u))); }
+.tn-queues { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); top: calc((607 - var(--from)) * var(--u)); right: calc(var(--right) + 159 * var(--u)); width: calc(943 * var(--u)); height: calc(506 * var(--u)); }
+.tn-queues button { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: 600 12px/1 var(--font); text-align: left; cursor: pointer; }
+.tn-queues button:disabled { cursor: default; }
+.tn-queues button:not(:disabled):hover { background: #ffb91c24; box-shadow: inset 0 0 0 2px var(--c); }
+.turnero .tn-queues button:focus-visible { outline-offset: -3px; box-shadow: none; background: #ffb91c24; }
+.tn-queues .is-taken { background: #ffb91c38; box-shadow: inset 0 0 0 2px var(--c); }
+/* The photo speaks Spanish: in English each queue is subtitled. */
+.tn-queues span { position: absolute; left: calc(137 * var(--u)); bottom: 3px; color: #ffdc8f; text-shadow: 0 0 4px #000, 0 0 2px #000; white-space: nowrap; }
+
+/* The printer: a slot under the screen, and the paper that comes out of it. */
+.tn-printer { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; margin: -6px 20px 0; }
+.tn-slot { width: 164px; padding-top: 7px; overflow: hidden; }
+.tn-slot::before { content: ""; position: absolute; top: 0; width: 164px; height: 12px; border-radius: 6px; background: #050205; box-shadow: 0 0 0 3px #57474d, 0 2px 0 4px #2a2024; }
+.tn-paper { width: 140px; box-sizing: border-box; margin: 0 auto; padding: 18px 4px 20px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); text-align: center; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 8px 100%; }
+.project .tn-paper p { margin: 0; color: inherit; font-size: 12px; text-wrap: balance; line-height: 1.5; }
+.tn-paper [data-role="printed-at"] { min-height: 3em; }
+.project .tn-paper .tn-number { margin-top: 6px; font: 900 62px/1 var(--font); letter-spacing: -.02em; }
+.tn-turn { align-self: center; padding-top: 18px; }
+.project .tn-turn p { margin: 0; color: var(--text); font-size: 16px; line-height: 1.4; }
+.project .tn-turn .tn-yours { margin-bottom: 4px; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.15; }
+
+/* The room's monitor. */
+.tn-room { padding-block: clamp(56px, 6vw, 88px); background: #240a14; }
+.tn-floor { display: grid; gap: 20px; margin-top: 28px; }
+.tn-wall { min-width: 0; container-type: inline-size; }
+.tn-monitor { display: grid; overflow: hidden; border: 8px solid #060305; border-radius: 10px; background: var(--wine); box-shadow: 0 24px 50px #0009; text-align: center; }
+.tn-now { display: grid; gap: 14px; padding: 18px 14px 16px; }
+.project .tn-sign { margin: 0; color: #fff; font-size: clamp(17px, 3.4cqw, 34px); font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+.tn-sign em { font-style: normal; color: var(--c); }
+.tn-now dl { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; margin: 0; }
+.tn-now dt { color: var(--c); font-size: clamp(20px, 5cqw, 46px); font-weight: 900; line-height: 1.15; text-transform: uppercase; }
+.tn-now dd { margin: 0; padding-top: .1em; border-radius: 8px; background: #e6e6e6; box-shadow: 3px 3px 5px #0008; color: #120c0e; font-size: clamp(76px, 18cqw, 170px); font-weight: 900; line-height: 1.12; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tn-now .is-ticket { color: var(--red); }
+.project .tn-notice { margin: 0; padding: .55em 1em .45em; border-radius: 999px; background: #641c3c; color: var(--c); font-size: clamp(14px, 2.4cqw, 23px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.tn-before { padding: 14px 12px 12px; border-radius: 18px 18px 0 0; background: #e6e6e6; color: #2b2226; }
+.tn-before h3 { color: #641c3c; font-size: 17px; font-weight: 900; line-height: 1.1; text-transform: uppercase; }
+.tn-before ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 10px 0; padding: 0; list-style: none; }
+.tn-before li { display: grid; gap: 2px; }
+.tn-before li + li { border-left: 1px solid #0003; }
+.tn-before li span, .tn-before li small { font-size: 13px; }
+.tn-before li b { font-size: 24px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.tn-before li:first-child b { color: var(--red); }
+.project .tn-before p { margin: 0; color: inherit; font-size: 15px; font-weight: 700; }
+.tn-before p b { font-size: 20px; font-weight: 900; }
+/* The visitor's own paper, at hand. */
+.project .tn-status { display: flex; align-items: center; gap: 0 14px; min-height: 60px; box-sizing: border-box; width: fit-content; max-width: 100%; margin: 16px 0 0; padding: 6px 18px 4px; background: var(--paper); color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.tn-status b { font-size: 34px; font-weight: 900; line-height: 1; }
+.tn-status .tn-jump { color: #7a1030; }
+.project .tn-status.is-called { background: var(--c); color: #2a0510; }
+
+/* The desk's screen. */
+.tn-desk { min-width: 0; overflow: hidden; border-radius: 10px; background: #f5f3f4; color: #221a1d; box-shadow: 0 24px 50px #0007; }
+.tn-desk h3 { padding: 14px 18px 10px; border-bottom: 3px solid var(--c); background: var(--wine); color: #fff; font-size: 24px; font-weight: 800; line-height: 1.1; }
+.tn-desk :focus-visible { outline-color: #7a1030 !important; box-shadow: none !important; }
+.tn-desk fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 6px 14px 0; border: 0; }
+.tn-desk legend { padding: 12px 0 0; font-size: 15px; font-weight: 700; }
+.tn-desk fieldset button { display: flex; align-items: center; gap: 7px; min-width: 44px; height: 46px; padding: 4px 8px 0; border: 1.5px solid #79686f; border-radius: 6px; background: #fff; color: #4a3b41; font: 600 14px/1.1 var(--font); cursor: pointer; }
+.tn-desk fieldset b { font-size: 22px; font-weight: 900; line-height: 1; }
+.tn-desk fieldset small { font-size: 14px; letter-spacing: -.01em; }
+.tn-desk fieldset [aria-pressed="true"] { border-color: var(--wine); background: var(--wine); color: #fff; }
+.tn-desk fieldset [aria-pressed="true"] b { color: var(--c); }
+.project .tn-calls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 14px 0; }
+.turnero .tn-desk .btn { border-radius: 8px; }
+.turnero .tn-desk .btn:not(.outline) { min-height: 56px; background: var(--c); font-size: 19px; }
+.turnero .tn-desk .btn:not(.outline):disabled { background: #ddd5d8; color: #5d4f55; cursor: default; }
+.turnero .tn-desk .btn.outline { border-color: #79686f; background: none; color: #4a1424; }
+.turnero .tn-desk .btn.outline:not(:disabled):hover { background: #490e2012; }
+.tn-waiting { padding: 10px 14px 14px; }
+.project .tn-waiting p { margin: 0; color: inherit; font-size: 15px; line-height: 1.35; }
+.project .tn-waiting .tn-next { min-height: 1.35em; margin-bottom: 10px; font-weight: 700; }
+.tn-waiting table { width: 100%; border-collapse: collapse; }
+.tn-waiting caption { padding-bottom: 4px; color: #5d4f55; font-size: 14px; text-align: left; }
+.tn-waiting thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tn-waiting tbody tr { border-top: 1px solid #0000001f; }
+.tn-waiting :is(td, tbody th) { height: 34px; padding: 3px 8px 0; font-size: 15px; text-align: left; }
+.tn-waiting tbody th { width: 62px; font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tn-waiting td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.tn-waiting .is-other { color: #6b5c62; }
+.tn-waiting .is-other th { font-weight: 500; }
+.tn-waiting .is-mine { background: #ffb91c4d; color: #221a1d; }
+.tn-waiting mark { padding: 3px 7px 1px; border-radius: 4px; background: var(--wine); color: #fff; font-size: 13px; font-weight: 700; }
+
+/* The way to the paper: a strip of the roll, cut into its four stops. */
+.tn-print { padding-block: clamp(56px, 7vw, 104px); background: var(--paper); color: var(--ink); }
+.tn-path { display: grid; }
+.tn-path ol { display: grid; margin: 32px 0 0; padding: 0; list-style: none; }
+.tn-path li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 22px 0; border-top: 2px dashed #1d141880; }
+.tn-path li h3 { font-size: 18px; font-weight: 800; }
+.project .tn-path li p { margin: 0; color: #4b3b42; font-size: 16px; line-height: 1.4; }
+.tn-handed { display: flex; align-items: center; min-height: 88px; }
+.tn-handed > span { font-size: 54px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+.tn-path .is-bridge .tn-handed > span { color: var(--red); }
+.tn-handed .tn-stub { display: grid; justify-items: center; gap: 4px; padding: 12px 22px 14px; background: #fff; box-shadow: 0 6px 18px #1d141833; letter-spacing: 0; rotate: -2deg; }
+.tn-stub small { font: 500 12px var(--font-mono); }
+.tn-stub b { font-size: 46px; line-height: 1; }
+.project .tn-container { order: 2; margin: 0; color: #1d1418; font-size: 15px; font-weight: 700; }
+/* What runs inside the container: a red edge beside its two stops, or under them where they stand in a row. */
+@media (max-width: 959px) {
+  .tn-path li:is(.is-bridge, .is-paper) { padding-left: 16px; border-left: 8px solid var(--red); }
+  .project .tn-container { padding: 4px 0 4px 16px; border-left: 8px solid var(--red); }
+}
+
+.tn-made { padding-block: clamp(56px, 7vw, 104px); }
+.tn-made .tn-inner { display: grid; gap: 36px; }
+.tn-made figure { min-width: 0; margin: 0; }
+.tn-made .browser { width: 100%; }
+.project .tn-with { margin: 20px 0 0; color: var(--soft); font-size: 16px; }
+.turnero .cta { box-sizing: border-box; margin: 0; padding: clamp(64px, 8vw, 112px) 20px; border: 0; background: var(--wine); }
+.turnero .cta h2 { margin-inline: auto; }
+.turnero .cta > p { margin-top: 16px; color: var(--text); font-size: 19px; }
+
+/* The longest name takes the whole width of the narrowest phones. */
+@media (max-width: 345px) { .tn-photo { --right: calc(-366 * var(--u)); } }
+@media (min-width: 720px) and (max-width: 1099px) {
+  .tn-card { max-width: none; }
+  .room-page h1 { font-size: min(84px, 10.8vw); white-space: nowrap; }
+}
+@media (min-width: 720px) {
+  .tn-printer { width: fit-content; margin-inline: auto; }
+  .tn-turn { width: 300px; }
+}
+@container (min-width: 620px) {
+  .tn-monitor { grid-template-columns: minmax(0, 3fr) minmax(0, 1.1fr); aspect-ratio: 16 / 9; }
+  .tn-now { align-content: space-between; padding: 22px 24px; }
+  .tn-now dl { gap: 24px; }
+  .tn-before { display: flex; flex-direction: column; padding: 20px 14px 14px; border-radius: 28px 0 0 28px; box-shadow: -2px 0 10px 4px #0006; }
+  .tn-before h3 { font-size: clamp(17px, 2.5cqw, 24px); }
+  .tn-before ol { display: block; flex: 1; margin: 12px 0; }
+  .tn-before li { grid-template-columns: 1fr 1.5fr; align-items: center; padding: 8px 0 5px; }
+  .tn-before li + li { border: 0; border-top: 1px solid #0004; }
+  .tn-before li span { font-size: clamp(24px, 3.8cqw, 36px); font-weight: 800; line-height: 1; }
+  .tn-before li small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tn-before li b { font-size: clamp(28px, 4.6cqw, 44px); }
+}
 @media (min-width: 960px) {
-  .tn-photo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(58% 90% at 58% 60%, #3b1438 0, #1c0b20 46%, #0b0710 82%); mask: linear-gradient(#000 82%, #0000); }
-  .tn-photo img { inset: auto 0 0 auto; width: 134cqh; mask: linear-gradient(90deg, #0000, #000 11%), linear-gradient(#000 84%, #0000); mask-composite: intersect; }
-  .tn-card { margin-top: -220px; padding: 32px 34px 34px; }
-  .tn-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
-  .tn-how .still.wide.tn-monitor { margin: 0; }
-  .tn-ticket { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 48px; }
+  .tn-inner, .tn-card { padding-inline: 32px; }
+  /* The heading and its line share a row, so the monitor, the desk and the visitor's paper fit one screen. */
+  .tn-room { scroll-margin-top: -24px; }
+  .tn-room .tn-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: end; gap: 0 48px; }
+  .tn-room .tn-floor { grid-column: 1 / -1; }
+  .turnero .topbar { padding-inline: max(32px, 50% - 628px); }
+  .tn-floor { grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr); align-items: start; gap: 28px; }
+  .tn-made .tn-inner { grid-template-columns: minmax(0, 4.4fr) minmax(0, 7fr); align-items: center; gap: 56px; }
+  .tn-path ol { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 48px; border-block: 2px solid #1d1418; }
+  .tn-path li { grid-template-rows: auto 132px auto; align-content: start; padding: 22px 20px 26px; border-top: 0; }
+  .tn-path li + li { border-left: 2px dashed #1d141880; }
+  .tn-handed > span { font-size: clamp(44px, 5vw, 72px); }
+  .tn-path .is-kiosk .tn-handed > span { font-size: clamp(34px, 3.4vw, 46px); }
+  .project .tn-container { width: 50%; box-sizing: border-box; justify-self: end; margin-top: 0; padding: 12px 20px 0; border-top: 8px solid var(--red); text-align: left; }
 }
-@media (min-width: 960px) and (max-width: 1279px) {
-  .tn-photo img { width: min(1.58 * (100cqw - var(--card) - 24px), 106.5cqh); }
+/* From here the copy stands beside the kiosk, over the dark edge of its photo. */
+@media (min-width: 1100px) {
+  .tn-hero { --u: max(.53px, min(.0388vw, .069vh)); min-height: min(100vh, 900px); margin-top: -60px; padding-bottom: 40px; }
+  .tn-card { position: absolute; top: calc(60px + 6vh); left: max(32px, 50vw - 628px); width: min(560px, 35vw); max-width: none; padding: 0; }
+  .room-page h1 { font-size: clamp(64px, 7.6vw, 146px); }
+  .project.turnero .pitch { max-width: 26em; margin-top: 24px; font-size: clamp(17.5px, 1.35vw, 21px); line-height: 1.5; }
+  .project .tn-ask { margin-top: 22px; font-size: 20px; }
+  .tn-photo { --from: 268; --to: 1350; --right: 0px; }
+  .tn-photo img { mask: linear-gradient(90deg, #0000 2%, #000 24%), linear-gradient(#000 calc(100% - 180 * var(--u)), #0000); mask-composite: intersect; }
+  .tn-printer { width: calc(942 * var(--u)); margin: calc(-150 * var(--u)) calc(159 * var(--u)) 0 auto; gap: 28px; }
+  .tn-slot, .tn-slot::before { width: 232px; }
+  .tn-paper { width: 204px; padding: 22px 10px 24px; }
+  .project .tn-paper p { font-size: 12.5px; }
+  .tn-paper [data-role="printed-at"] { min-height: 1.5em; }
+  .project .tn-paper .tn-number { font-size: 84px; }
+  .tn-turn { width: auto; }
+  .project .tn-turn .tn-yours { font-size: 26px; }
+  .project .tn-turn p { font-size: 18px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The paper comes out line by line, as the head prints it; the tile lights up when the room is called. */
+  .tn-paper.is-new { animation: tn-print .9s steps(14); }
+  .tn-monitor.is-new .is-ticket { animation: tn-call .9s ease-out; }
+}
+@keyframes tn-print { from { translate: 0 -100%; } }
+@keyframes tn-call { 0%, 45% { background: var(--c); } 25%, 70%, 100% { background: #e6e6e6; } }
 
 /* Tareas Hogar (R50): the page keeps the app's own rules and look: its paper, its green, Atkinson Hyperlegible, a row ruled
    under each thing and nothing that moves, shouts or counts. It closes on the app's dark theme, as the day does. */
