@@ -19,3 +19,4 @@ The Turnero del CED page redesigned from its content. Package: `docs/pipeline/pa
 - **L3** (2026-12-31) The sample approved and the two captures deleted (package, L3, D5; `ca6389c`): on to T2.
 - **L4** (2026-12-31) Analyst (`bd540eb`) done, with its one question answered by the user (package, D47): on to the rules.
 - **L5** (2026-12-31) Rules (`2af92bb`) and the 90 scenarios of the page (`6607121`) done, with QA Flow 38 rewritten. They wait for the approval before core.
+- **L6** (2026-12-31) Scenarios approved by the user («si»): on to core, in `wt/pipeline`.

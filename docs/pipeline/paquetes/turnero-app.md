@@ -20,6 +20,7 @@ The real kiosk, whose six queues work, and the ticket it prints; the monitor and
 - L2 (2026-12-31): «si, hacé push, borrá la rama y seguí con turnero»
 - L3 (2026-12-31): the sample was shown on desktop and phone, told what was not run and that 13 unit tests of the old page are red on the branch; asked whether to approve the design and go on with the pipeline, whether to delete the two captures no longer shown, and whether to mend the QA and push, the user answered, verbatim: «si, aprobado, borrá las capturas, arreglá el QA y hacé push».
 - L4 (2026-12-31): asked where the page says what CED stands for (Q1: in the pitch, in the settings, or nowhere), the user chose «En la bajada (Recomendado)» (D47).
+- L5 (2026-12-31): the user approved the scenarios: «si». Asked «¿Aprobás los escenarios y sigo con la implementación?», after the list of what changes from the sample.
 
 ## Decisions
 
