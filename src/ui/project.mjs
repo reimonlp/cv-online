@@ -2,7 +2,7 @@
 // layout of its own. The case diagram is the panel's own markup, so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { ROOT } from '../core/addresses.mjs';
-import { codeParts, deskQueueName, openRow, sectionName } from '../core/page-parts.mjs';
+import { codeParts, deskQueueName, openRow, queueShortName, sectionName } from '../core/page-parts.mjs';
 import { panel, pesos } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -700,7 +700,7 @@ function bddLayout(document, page, language) {
 // Turnero del CED (R51): the page does what the system does. The kiosk of the photo gives a ticket, the visitor's desk calls it
 // and the room's monitor shows it; then the way of that number to the paper. Each part is drawn from core/queue's room.
 const queueName = (page, letter, language) => page.queues[letter].name[language];
-const shortQueue = (page, letter, language) => (page.queues[letter].short ?? page.queues[letter].name)[language];
+const shortQueue = (page, letter, language) => queueShortName(page.queues[letter])[language];
 const mineSaid = (page, mine, language) => {
   const { ticket } = page;
   if (mine.called) return filled(ticket.called[language], { desk: mine.desk });

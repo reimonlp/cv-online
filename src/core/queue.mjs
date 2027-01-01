@@ -109,7 +109,7 @@ export function roomOf(room) {
     monitor: monitorOf(room),
     next,
     line: lineOf(next, room),
-    attends: room.attends,
+    attends: [...room.attends],
     waiting: rows.map((ticket) => ({ ...waited(ticket), served: room.attends.includes(ticket.queue), mine: ticketName(ticket) === room.mine })),
     more: room.waiting.length - rows.length
   };

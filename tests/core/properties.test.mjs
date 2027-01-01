@@ -10,6 +10,8 @@ import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { FRESH, choreTexts, hourOf, nextChore, returnDate } from '../../src/core/chore.mjs';
 import { LONGEST_NAME, fitName, groupName, monthOf, otherDivision, parseGroup, sheetOf, typedName } from '../../src/core/timetable.mjs';
 import { webpSize } from '../../acceptance/steps/photo-files.ts';
+import { DESK, OPENING, QUEUES, attend, callAgain, callNext, passTo, roomOf, take, ticketName } from '../../src/core/queue.mjs';
+import { deskQueueName, queueShortName } from '../../src/core/page-parts.mjs';
 import { hasSections, sectionsOf } from './sections.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
@@ -1125,6 +1127,183 @@ test('property: the page names, in both languages, every subject, shift, month a
     for (const band of grid) {
       assert.ok(page.grid.shifts[band.shift], band.shift);
       for (const line of band.days.flat()) for (const seat of Object.values(line.seats ?? {})) assert.ok(page.grid.key[seat], seat);
+    }
+  }
+});
+
+// ---------- R51: the queue of Turnero del CED ----------
+
+const MINUTE_MS = 60000;
+// A visit to the room, as a list of what the visitor does and of time going by, some of it backwards. Each visit leans to one
+// queue, and to taking or to calling: some pass F99 with a long list, others empty the room. Moments are whole milliseconds.
+function visit(next) {
+  const favourite = QUEUES[Math.floor(next() * QUEUES.length)];
+  const letter = () => (next() < 0.6 ? favourite : QUEUES[Math.floor(next() * QUEUES.length)]);
+  const takes = between(next, 0.1, 0.7);
+  let clock = 0;
+  return Array.from({ length: 20 + Math.floor(next() * 300) }, () => {
+    const roll = next();
+    const act = roll < takes ? 'take' : ['call', 'call', 'again', 'attend', 'pass'][Math.floor(next() * 5)];
+    const leap = next();
+    if (leap < 0.25) clock += Math.floor(between(next, 0, 3 * MINUTE_MS));
+    else if (leap < 0.3) clock -= Math.floor(between(next, 0, 10 * MINUTE_MS));
+    // Some acts land on a whole minute, or a millisecond short of it.
+    else if (leap < 0.4) clock = (Math.floor(clock / MINUTE_MS) + 1) * MINUTE_MS - Math.floor(next() * 2);
+    return { act, queue: letter(), ms: clock };
+  });
+}
+
+const ACTS = {
+  take: (room, { queue }, now) => take(room, queue, now),
+  call: (room, step, now) => callNext(room, now),
+  again: (room, step, now) => callAgain(room, now),
+  attend: (room, { queue }) => attend(room, queue),
+  pass: (room, step, now) => passTo(room, now)
+};
+
+const frozen = (value) => {
+  if (value && typeof value === 'object') Object.values(value).forEach(frozen);
+  return Object.freeze(value);
+};
+
+// Every step of many visits, with what the spec says must be remembered, kept apart from the room: the tickets issued and when,
+// the latest moment seen, the desk's last call and the visitor's latest ticket.
+function everyStep(seed, check) {
+  const next = random(seed);
+  for (let round = 0; round < 120; round += 1) {
+    const ledger = {
+      issued: new Map([...OPENING.waiting, ...OPENING.called].map((ticket) => [ticketName(ticket), { queue: ticket.queue, number: ticket.number, ms: ticket.at * MINUTE_MS }])),
+      last: { ...OPENING.last }, latest: 0, deskLast: 'P12', mine: undefined
+    };
+    let room = frozen(structuredClone(OPENING));
+    visit(next).forEach((step, index) => {
+      const before = room;
+      room = frozen(ACTS[step.act](before, step, step.ms / MINUTE_MS));
+      const nobody = step.act === 'call' && room === before;
+      if (step.act !== 'attend' && !nobody) ledger.latest = Math.max(ledger.latest, step.ms);
+      if (step.act === 'take') {
+        ledger.last[step.queue] += 1;
+        ledger.mine = ticketName({ queue: step.queue, number: ledger.last[step.queue] });
+        assert.ok(!ledger.issued.has(ledger.mine), `${ledger.mine} is issued once`);
+        ledger.issued.set(ledger.mine, { queue: step.queue, number: ledger.last[step.queue], ms: ledger.latest });
+      }
+      check({ before, room, sheet: roomOf(room), step, ledger, at: `visit ${round}, step ${index}: ${step.act} ${step.queue}` });
+      if (step.act === 'call' && !nobody) ledger.deskLast = ticketName(room.called[0]);
+    });
+  }
+}
+
+const namesOf = (tickets) => tickets.map(ticketName);
+
+test('property: in any visit, who waits and who was called are all the tickets issued, each once, each queue numbering on by one, and the paper is the visitor\'s latest or L38 (R51)', () => {
+  let longest = 0;
+  everyStep(511, ({ room, sheet, ledger, at }) => {
+    assert.deepEqual(namesOf([...room.waiting, ...room.called]).sort(), [...ledger.issued.keys()].sort(), at);
+    assert.deepEqual([sheet.printed.name, sheet.mine?.name], [ledger.mine ?? 'L38', ledger.mine], at);
+    longest = Math.max(longest, ledger.last.F);
+  });
+  assert.ok(longest > 100, 'the visits go past F99');
+});
+
+test('property: a call takes, of the desk\'s queues, whoever arrived first, and with nobody there changes nothing; a repeat moves the desk\'s last call to the first place, once; the latest call is the first of the five on the monitor (R51)', () => {
+  const ways = new Set();
+  everyStep(512, ({ before, room, sheet, step, ledger, at }) => {
+    if (step.act === 'call') {
+      const theirs = before.waiting.filter(({ queue }) => before.attends.includes(queue));
+      ways.add(theirs.length > 0);
+      if (!theirs.length) assert.equal(room, before, at);
+      else {
+        const first = ticketName(theirs.reduce((earliest, ticket) => (ticket.at < earliest.at ? ticket : earliest)));
+        assert.deepEqual([ticketName(room.called[0]), room.called[0].desk, room.called[0].calledAt], [first, DESK, ledger.latest / MINUTE_MS], at);
+        assert.deepEqual(namesOf(room.called.slice(1)), namesOf(before.called), at);
+        assert.deepEqual(namesOf(room.waiting), namesOf(before.waiting).filter((name) => name !== first), at);
+      }
+    }
+    if (step.act === 'again') {
+      assert.deepEqual(namesOf(room.called), [ledger.deskLast, ...namesOf(before.called).filter((name) => name !== ledger.deskLast)], at);
+      assert.deepEqual([room.called[0].desk, room.called[0].calledAt, room.waiting], [DESK, ledger.latest / MINUTE_MS, before.waiting], at);
+    }
+    const { current, previous, average } = sheet.monitor;
+    assert.deepEqual(previous.map(({ name }) => name), namesOf(room.called.slice(0, 5)), at);
+    assert.equal(current.name, previous[0].name, at);
+    assert.ok(previous.every((call, place) => place === 0 || call.calledAt <= previous[place - 1].calledAt), `${at}: the latest first`);
+    assert.equal(average, Math.round(previous.reduce((sum, call) => sum + call.calledAt - call.at, 0) / 5), at);
+    assert.ok(average >= 0, at);
+  });
+  assert.equal(ways.size, 2, 'calls with somebody to call and with nobody');
+});
+
+test('property: the list never has more than seven, by arrival, the visitor\'s ticket among them while it waits; those shown and those counted are all who wait; each row and the line of who is next say what is so (R51)', () => {
+  const lines = new Set();
+  let hidden = 0;
+  everyStep(513, ({ room, sheet, ledger, at }) => {
+    const all = namesOf(room.waiting);
+    const shown = sheet.waiting.map(({ name }) => name);
+    assert.ok(shown.length <= 7, at);
+    assert.equal(shown.length + sheet.more, all.length, at);
+    assert.equal(shown.length, Math.min(7, all.length), at);
+    assert.deepEqual(shown, all.filter((name) => shown.includes(name)), `${at}: by arrival`);
+    const theirs = all.includes(ledger.mine);
+    assert.deepEqual(sheet.waiting.filter(({ mine }) => mine).map(({ name }) => name), theirs ? [ledger.mine] : [], at);
+    const first = theirs && all.indexOf(ledger.mine) >= 7 ? [...all.slice(0, 6), ledger.mine] : all.slice(0, 7);
+    assert.deepEqual(shown, first, at);
+    for (const row of sheet.waiting) assert.equal(row.served, room.attends.includes(row.queue), at);
+    if (theirs) {
+      const { queue, number } = ledger.issued.get(ledger.mine);
+      assert.equal(sheet.mine.ahead, room.waiting.filter((ticket) => ticket.queue === queue && ticket.number < number).length, at);
+    }
+    assert.equal(sheet.mine?.called, ledger.mine && !theirs, at);
+    const next = all.find((name) => room.attends.includes(ledger.issued.get(name).queue));
+    const line = next ? (sheet.next.minutes ? 'next' : 'justNow') : all.length ? 'nobody' : 'empty';
+    assert.deepEqual([sheet.next?.name, sheet.line], [next, line], at);
+    lines.add(sheet.line);
+    if (next && !shown.includes(next)) hidden += 1;
+  });
+  assert.deepEqual([...lines].sort(), ['empty', 'justNow', 'next', 'nobody']);
+  assert.ok(hidden > 0, 'who is next is sometimes outside the list');
+});
+
+test('property: a wait is the whole minutes from the ticket\'s arrival to the latest moment seen: none is negative, and a clock set back takes none off (R51)', () => {
+  const waits = new Map();
+  everyStep(514, ({ room, sheet, step, ledger, at }) => {
+    assert.equal(room.now, ledger.latest / MINUTE_MS, at);
+    for (const ticket of [...sheet.waiting, ...(sheet.next ? [sheet.next] : [])]) {
+      assert.equal(ticket.minutes, Math.floor((ledger.latest - ledger.issued.get(ticket.name).ms) / MINUTE_MS), `${at}: ${ticket.name}`);
+      assert.ok(ticket.minutes >= 0, at);
+    }
+    const later = passTo(room, step.ms / MINUTE_MS);
+    assert.deepEqual([passTo(later, step.ms / MINUTE_MS), passTo(later, -1e6)], [later, later], at);
+    // The same visit's waits, one step after the other.
+    if (at.includes('step 0:')) waits.clear();
+    for (const { name, minutes } of sheet.waiting) {
+      assert.ok(minutes >= (waits.get(name) ?? 0), `${at}: ${name} went down`);
+      waits.set(name, minutes);
+    }
+  });
+});
+
+test('property: the desk\'s queues are always in the kiosk\'s order, choosing one twice leaves them as they were, and a sheet holds nothing of its room (R51, S29)', () => {
+  everyStep(515, ({ room, sheet, step, at }) => {
+    assert.deepEqual(room.attends, QUEUES.filter((queue) => room.attends.includes(queue)), at);
+    assert.deepEqual(attend(attend(room, step.queue), step.queue), room, at);
+    assert.notEqual(attend(room, step.queue).attends.includes(step.queue), room.attends.includes(step.queue), at);
+    // Whoever writes on a sheet writes on no room, the one the page opens with included.
+    sheet.attends.push('X');
+    assert.ok(!room.attends.includes('X'), at);
+  });
+});
+
+test('property: the name of a desk button is the letter and the short name, as shown, and then the full one where it differs (R51)', () => {
+  const next = random(516);
+  const word = () => Math.floor(next() * 1e9).toString(36);
+  const queues = Object.values(projectPage('turnero').queues);
+  for (let round = 0; round < 100; round += 1) queues.push({ name: { es: word(), en: word() }, ...(next() < 0.5 ? { short: { es: word(), en: word() } } : {}) });
+  for (const queue of queues) {
+    const said = deskQueueName({ Q: queue }, 'Q');
+    for (const language of LANGUAGES) {
+      const shown = `Q ${queueShortName(queue)[language]}`;
+      assert.equal(queueShortName(queue)[language], (queue.short ?? queue.name)[language]);
+      assert.equal(said[language], queue.short ? `${shown}, ${queue.name[language]}` : shown);
     }
   }
 });
