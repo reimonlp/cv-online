@@ -291,7 +291,6 @@ Feature: Panels variety
       | Germinator            | Spanish  | Macetas activas con etapa y trasplante                                  |
       | Germinator            | English  | Gemini advisor: questions about plants and climate                      |
       | Germinator            | Spanish  | Historial de plantas: descartadas y cosechadas                          |
-      | Turnero               | Spanish  | Monitor de la sala con el turno llamado, el puesto y los turnos previos |
       | Turnero               | English  | Settings for the queues the kiosk offers                                |
       | Cinema CEFI           | Spanish  | Películas en votación, con sus pósters                                  |
       | Cinema CEFI           | English  | One film: trailer, synopsis and the button to vote for it               |

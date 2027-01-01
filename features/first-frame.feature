@@ -139,6 +139,7 @@ Feature: First frame
       | Mate, Tinta y Disparate project page |
       | Tareas Hogar project page            |
       | Curso Inicial project page           |
+      | Turnero project page                 |
 
   # With scripts off the bdd-pipeline case does not play (R60, R22).
   @s22

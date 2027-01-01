@@ -439,7 +439,7 @@ Feature: Cinema CEFI page
       | Spanish  | 2        | Estadísticas | Votos y participantes de la semana, del mes y desde el primer día. | Votos y participantes de la semana, del mes y en total    |
       | English  | 2        | Stats        | Votes and voters this week, this month and since day one.          | Votes and voters this week, this month and overall        |
 
-  # The two screens are in a row from 720px and one under the other below, laid out as the Turnero screens (R54, R51).
+  # The two screens are in a row from 720px and one under the other below (R54).
   @s68
   # Cinema CEFI page 32
   Scenario: Cinema CEFI page 32

@@ -327,7 +327,7 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's pitch, its field, its button, its classroom, its grid, its four bits and its app's window, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments, nor Pyzza!'s pitch, its buttons, its two pizzas, its bill, its menu and its windows: they cross with the fade (R59, R61, R51, R50, R57, R64, R55).
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's pitch, its field, its button, its classroom, its grid, its four bits and its app's window, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's queues, its ticket, its room, its printer and its settings; Turnero del CED's pitch and its line of what to do cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments, nor Pyzza!'s pitch, its buttons, its two pizzas, its bill, its menu and its windows: they cross with the fade (R59, R61, R51, R50, R57, R64, R55).
   @s39 @s45
   # View transition 13
   Scenario: View transition 13
@@ -358,13 +358,13 @@ Feature: View transition
       | bdd-pipeline            | summary of the run          |
       | bdd-pipeline            | rail                        |
       | bdd-pipeline            | section                     |
-      | Turnero                 | call                        |
-      | Turnero                 | section                     |
-      | Turnero                 | monitor                     |
-      | Turnero                 | receipt                     |
-      | Turnero                 | figure                      |
+      | Turnero                 | queue                       |
+      | Turnero                 | ticket                      |
+      | Turnero                 | room                        |
+      | Turnero                 | printer                     |
+      | Turnero                 | settings                    |
       | Turnero                 | pitch                       |
-      | Turnero                 | header button               |
+      | Turnero                 | line of what to do          |
       | Pyzza!                  | pitch                       |
       | Pyzza!                  | header button               |
       | Pyzza!                  | pizza                       |
