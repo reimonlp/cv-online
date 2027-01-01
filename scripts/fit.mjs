@@ -14,7 +14,8 @@ import { assertFreshDist } from './fresh-dist.mjs';
 // so the scroll width alone would hide content cut at the edge: each element is measured, except what sits
 // in a strip that scrolls sideways, which the visitor reaches; the strip itself is measured. Two more of Pyzza! (R55):
 // the hero's pizza runs off the right edge on purpose, and a portion's photo is cut by its wedge, so its box is wider than
-// what shows; the crust over it is measured.
+// what shows; the crust over it is measured. And Turnero's (R51): the kiosk photo is cut at the sides of the screen, its rows
+// of queues with it; the English names written on them are measured.
 const PAGE_OVERFLOW = `(() => {
   const inStrip = (element) => {
     for (let up = element.parentElement; up && up !== document.body; up = up.parentElement) {
@@ -23,7 +24,7 @@ const PAGE_OVERFLOW = `(() => {
     return false;
   };
   const past = [...document.body.querySelectorAll('*')].filter((element) => {
-    if (element.closest('.sr-only, .pz-served') || element.matches('.pz-portion, .pz-portion image')) return false;
+    if (element.closest('.sr-only, .pz-served') || element.matches('.pz-portion, .pz-portion image, .tn-photo img, .tn-queues, .tn-queues button')) return false;
     const box = element.getBoundingClientRect();
     return box.width && (box.right > innerWidth + 1 || box.left < -1) && !inStrip(element);
   });

@@ -887,13 +887,14 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
 // its ink gives the ink; every text whose worst pixel is under 4.5 to 1 is returned, but the captures' own text, inside the
 // phones. It reads the whole page, or the panel of the portfolio in view (its eighteen screens are too tall for one
 // capture). What it reads has to stand still: what moves is opened with reduced motion.
-async function paintedContrast(panel) {
+async function paintedContrast(panel, { scripts = true } = {}) {
   const root = panel ? `document.getElementById('${panel}')` : 'document.body';
   if (!panel) await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
   const [left, top, width, height] = await evaluate(panel ? `(() => { const box = ${root}.getBoundingClientRect(); return [box.left, box.top, box.width, Math.min(box.height, innerHeight - box.top)]; })()` : '[0, 0, innerWidth, document.documentElement.scrollHeight]');
   const scrolled = await evaluate('scrollY');
   const capture = async () => {
-    await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+    // With scripts off no frame is ever called back: the capture draws one of its own, and `changed` asks again.
+    if (scripts) await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
     return (await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, captureBeyondViewport: !panel, clip: { x: left, y: top + scrolled, width, height, scale: 1 } })).data;
   };
   // The browser may still hand over the frame before the change: ask again until it differs.
@@ -4929,7 +4930,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   await evaluate('document.fonts.ready.then(() => true)');
   assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('body *:not(script, style)')].filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !getComputedStyle(node).fontFamily.startsWith('Overpass')).map((node) => (node.closest('.lang-code, .browser .bar, .tn-paper, .tn-stub') ?? node).className))].sort()`),
     ['bar', 'lang-code', 'tn-paper', 'tn-stub'], 'what is not in Overpass');
-  assert.ok(await evaluate(`document.fonts.check('900 62px Overpass') && document.fonts.check('600 16px Overpass')`), 'Overpass has loaded');
+  assert.deepEqual(await evaluate(`[...document.fonts].filter((face) => face.status !== 'unloaded' && face.family.includes('Overpass')).map((face) => face.status)`), ['loaded'], 'Overpass has loaded');
   await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
@@ -4955,7 +4956,20 @@ flow('Flow 38 — Turnero del CED project page', async () => {
 
   for (const language of ['es', 'en']) {
     const other = language === 'es' ? 'en' : 'es';
+    // Step 1: no text falls back to another typeface, neither on arrival nor with a ticket called.
     await openQueue(language);
+    assert.deepEqual(await systemGlyphs('0'), [], `${language}: no glyph of the system on arrival`);
+    await inRoom('F', 'call*4', '+L', '+R', 'call*9');
+    assert.deepEqual(await systemGlyphs('0'), [], `${language}: nor with the room called`);
+    // Overpass classes its middle dot as a mark, which would draw it with no width, against the word after it.
+    assert.ok(await evaluate(`(() => { const node = document.querySelector('.tn-with').firstChild; const at = node.textContent.indexOf('·'); const range = document.createRange(); range.setStart(node, at); range.setEnd(node, at + 1); return range.getBoundingClientRect().width > 2; })()`), `${language}: the middle dot takes its own width`);
+    await openQueue(language);
+    // Step 3: the header's words, and the paper line by line with its number large.
+    const header = await evaluate(`(() => { const text = (selector) => document.querySelector(selector).textContent.replace(/\\s+/g, ' ').trim(); const size = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+      return { title: text('.tn-card h1'), gold: text('.tn-card h1 em'), pitch: text('.tn-card .pitch'), ask: text('.tn-ask'), paper: [...document.querySelectorAll('.tn-paper > p')].map((node) => node.textContent), large: size('.tn-number') >= 4 * size('.tn-paper p'), logo: document.querySelectorAll('.tn-card :is(img, svg)').length }; })()`);
+    assert.deepEqual(header, { title: { es: 'Turnero del CED', en: 'CED queue system' }[language], gold: 'CED', pitch: QUEUE_PAGE.pitch[language], ask: kiosk.ask[language],
+      paper: [QUEUE_PAGE.ticket.logo[language], { es: '31 dic 2026 20:43:45', en: '31 Dec 2026 20:43:45' }[language], 'L38'], large: true, logo: 0 }, `${language}: the header`);
+    assert.ok(QUEUE_PAGE.pitch[language].includes({ es: 'Centro de Estudiantes de Derecho', en: 'Law School Student Union' }[language]), `${language}: the pitch names the union`);
     // Steps 3 and 28: the page's parts, what it says and what it does not; none of the other language.
     const look = await evaluate(`({ parts: [...document.querySelectorAll('main > section')].map((node) => node.id || node.className), hero: [...document.querySelectorAll('.tn-card > *')].map((node) => node.classList[0] ?? node.localName), label: [document.querySelector('.kicker').textContent, getComputedStyle(document.querySelector('.kicker')).textTransform, getComputedStyle(document.querySelector('.kicker .chapter')).color, getComputedStyle(document.querySelector('.tn-card h1 em')).color],
       gone: document.querySelectorAll('main :is(.tag, .num, .figures, .chips, .cards, .steps, .bdd-mark, [data-role="zoom"])').length, buttons: document.querySelectorAll('.tn-hero button').length, photo: [...document.querySelectorAll('main img')].map((image) => [image.alt, Boolean(image.closest('a, button'))]),
@@ -4982,6 +4996,20 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       assert.deepEqual(sight, { scrolled: 0, cut: 0, over: [], subtitles: language === 'en' ? 6 : 0, title: widthOf(size) >= 1100 }, `${size} ${language}: the six queues in sight`);
     }
 
+    // Step 4, the tightest phone: the texts keep the size a taller one gives them; and the names are whole from side to
+    // side at 320px, their icons too from 372. In the file the longest name ends at 1188.
+    const sizesOfText = () => evaluate(`['.tn-card .kicker', '.tn-card h1', '.tn-card .pitch', '.tn-ask'].map((selector) => getComputedStyle(document.querySelector(selector)).fontSize)`);
+    await viewport('360x800');
+    const taller = await sizesOfText();
+    await viewport('360x640');
+    assert.deepEqual(await sizesOfText(), taller, `360x640 ${language}: the texts keep their size`);
+    for (const [size, from] of [['320x568', 594], ['360x640', 594], ['372x800', 500], ['390x844', 500]]) {
+      await viewport(size);
+      await settle();
+      const [left, right] = await evaluate(`(() => { const photo = document.querySelector('.tn-photo img').getBoundingClientRect(); const pixel = photo.width / ${KIOSK_FILE[0]}; return [photo.left + ${from} * pixel, innerWidth - photo.left - 1190 * pixel]; })()`);
+      assert.ok(left >= -.5 && right >= -.5, `${size} ${language}: the names${from === 500 ? ' and icons' : ''} whole from side to side: ${left}, ${right}`);
+    }
+
     // Steps 5, 17 and 29: each button on its row, nothing past the sides, the copy, the room, the way and the settings by width.
     for (const size of QUEUE_SIZES) {
       await viewport(size);
@@ -4990,7 +5018,19 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       const width = widthOf(size);
       const m = await evaluate(`(() => { const box = (selector) => document.querySelector(selector).getBoundingClientRect(); const photo = box('.tn-photo img'); const pixel = photo.width / ${KIOSK_FILE[0]};
         const rows = [...document.querySelectorAll('[data-queue]')].map((button) => button.getBoundingClientRect()); const beside = (left, right) => box(left).right <= box(right).left && box(right).top < box(left).bottom; const under = (above, below) => box(below).top >= box(above).bottom;
-        return { off: rows.map((row, index) => Math.max(Math.abs(row.top - photo.top - (607 + index * 506 / 6) * pixel), Math.abs(row.bottom - photo.top - (607 + (index + 1) * 506 / 6) * pixel))).filter((off) => off > 2), low: Math.min(...rows.map((row) => row.height)),
+        const red = (node, side) => parseFloat(getComputedStyle(node)['border' + side + 'Width']) >= 4 && getComputedStyle(node)['border' + side + 'Color'] === 'rgb(200, 16, 46)';
+        const stops = [...document.querySelectorAll('.tn-path li')]; const container = document.querySelector('.tn-container');
+        const ruled = innerWidth >= 960 ? red(container, 'Top') && Math.abs(container.getBoundingClientRect().left - box('.tn-path .is-bridge').left) < 2 && Math.abs(container.getBoundingClientRect().right - box('.tn-path .is-paper').right) < 2 && container.getBoundingClientRect().top >= box('.tn-path .is-bridge').bottom - 1 && stops.every((stop) => !red(stop, 'Left'))
+          : red(container, 'Left') && stops.map((stop) => red(stop, 'Left')).join() === 'false,false,true,true';
+        // What the pointer finds in the middle of each row's part in the window, and the English name written in it.
+        document.querySelector('.tn-queues').scrollIntoView({ block: 'center', behavior: 'instant' });
+        const found = [...document.querySelectorAll('[data-queue]')].map((button) => { const row = button.getBoundingClientRect(); return document.elementFromPoint((Math.max(row.left, 0) + Math.min(row.right, innerWidth)) / 2, row.top + row.height / 2)?.closest('[data-queue]')?.dataset.queue; }).join('');
+        const named = [...document.querySelectorAll('[data-queue]')].map((button) => { const span = button.querySelector('span'); if (!span) return ''; const [own, row] = [span.getBoundingClientRect(), button.getBoundingClientRect()]; return own.top >= row.top - 1 && own.bottom <= row.bottom + 1 && own.left >= -.5 && own.right <= innerWidth + .5 ? span.textContent : 'out of its row: ' + span.textContent; });
+        scrollTo({ top: 0, behavior: 'instant' });
+        const said = document.querySelector('.tn-made img').sizes.split(/,\\s*(?![^()]*\\))/).map((entry) => /^(\\([^)]*\\))\\s+(.*)$/.exec(entry.trim()) ?? [null, null, entry.trim()]).find(([, query]) => !query || matchMedia(query).matches)[2];
+        const probe = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:absolute;width:' + said }));
+        const sized = probe.getBoundingClientRect().width; probe.remove();
+        return { ruled, found, named, sized, off: rows.map((row, index) => Math.max(Math.abs(row.top - photo.top - (607 + index * 506 / 6) * pixel), Math.abs(row.bottom - photo.top - (607 + (index + 1) * 506 / 6) * pixel))).filter((off) => off > 2), low: Math.min(...rows.map((row) => row.height)),
           sideways: document.documentElement.scrollWidth - innerWidth, past: [...document.querySelectorAll('body *:not(.tn-photo, .tn-photo *)')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           copy: beside('.tn-card', '.tn-queues') ? 'beside' : under('.tn-card', '.tn-photo') ? 'above' : 'over', desk: beside('.tn-monitor', '.tn-desk') && beside('.tn-status', '.tn-desk') ? 'beside' : under('.tn-status', '.tn-desk') ? 'under' : 'over', strip: under('.tn-monitor', '.tn-status'),
           way: new Set([...document.querySelectorAll('.tn-path li')].map((stop) => Math.round(stop.getBoundingClientRect().top))).size, capture: beside('.tn-made h2', '.tn-made .browser') ? 'beside' : 'under', drawn: box('.tn-made img').width,
@@ -4998,6 +5038,9 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       const wide = width >= 960;
       assert.ok(m.low >= 44, `${at}: a row of the kiosk is ${m.low}px tall`);
       assert.deepEqual([m.off, m.sideways, m.past, m.small], [[], 0, [], []], `${at}: the buttons on their rows, nothing past the sides, 44px targets`);
+      assert.deepEqual([m.found, m.named], ['LPFEAR', language === 'en' ? ['Bookshop', 'Programmes', 'Copies', 'Book orders', 'Pregnancy, disability and teaching staff', 'Order pick-up'] : ['', '', '', '', '', '']], `${at}: each queue on its own row, with its English name`);
+      assert.ok(m.ruled, `${at}: the red rule takes in the bridge and the paper alone`);
+      assert.ok(Math.abs(m.sized - m.drawn) <= 2, `${at}: the capture says ${m.sized}px and is drawn ${m.drawn}px wide`);
       assert.deepEqual([m.copy, m.desk, m.strip, m.way, m.capture], [width >= 1100 ? 'beside' : 'above', wide ? 'beside' : 'under', true, wide ? 1 : 4, wide ? 'beside' : 'under'], `${at}: the layout`);
       assert.ok(Math.abs(m.drawn - (width < 960 ? width - 42 : Math.min((width - 120) * .614 - 2, 735))) < 1.5, `${at}: the capture is drawn ${m.drawn}px wide`);
     }
@@ -5010,7 +5053,49 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
       assert.deepEqual([await evaluate(`[${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), (await roomNow()).paper], [['/turnero/', 0], 'L38'], `${language}: clicking ${selector} opens nothing`);
     }
-    assert.deepEqual(Object.keys(queues), ['L', 'P', 'F', 'E', 'A', 'R']);
+    // Step 5: the pointer over a row lights that button.
+    for (const size of ['1440x900', '390x844']) {
+      await viewport(size);
+      for (const letter of Object.keys(queues)) {
+        await evaluate(`document.querySelector('[data-queue="${letter}"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+        await pointAt(`[data-queue="${letter}"]`);
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-queue]:hover')].map((button) => button.dataset.queue)`), [letter], `${size} ${language}: the pointer over the row of ${letter}`);
+      }
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    }
+
+    // Steps 9, 16 and 17: the words of the monitor, the desk, the printer's way and the settings.
+    await openQueue(language);
+    const words = await evaluate(`(() => { const text = (node) => node.textContent.replace(/\\s+/g, ' ').trim(); const one = (selector) => text(document.querySelector(selector)); const all = (selector) => [...document.querySelectorAll(selector)].map(text); const style = (selector) => getComputedStyle(document.querySelector(selector));
+      return { room: one('#sala h2'), monitor: [one('.tn-sign'), ...all('.tn-now dt'), one('.tn-before h3'), one('.tn-before p'), one('.tn-notice')], capitals: style('.tn-monitor').textTransform, red: style('.tn-now .is-ticket').color, tiles: style('.tn-now dd').backgroundColor,
+        desk: [one('.tn-desk h3'), one('.tn-desk legend'), one('[data-role="call"]'), one('[data-role="again"]'), one('.tn-waiting caption')], light: style('.tn-desk').backgroundColor,
+        print: one('#impresora h2'), lead: one('.tn-path .tn-lead'), stops: [...document.querySelectorAll('.tn-path li')].map((stop) => [...stop.children].map(text)), container: one('.tn-container'),
+        made: [one('#configuracion h2'), ...all('#configuracion .tn-lead'), one('.tn-with')], chips: document.querySelector('.tn-with').getClientRects().length, header: one('.tn-made .browser .bar') }; })()`);
+    const { room: { monitor, counter }, print } = QUEUE_PAGE;
+    const filled = (pair, values) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, value), pair[language]);
+    assert.deepEqual(words, { room: QUEUE_PAGE.room.title[language], capitals: 'uppercase', red: 'rgb(200, 16, 46)', tiles: 'rgb(230, 230, 230)', light: 'rgb(245, 243, 244)',
+      monitor: [monitor.head[language], monitor.desk[language], monitor.ticket[language], monitor.previous[language], `${monitor.average[language]} 6 min`, monitor.notice[language]],
+      desk: [filled(counter.title, { desk: 3 }), counter.attends[language], counter.call[language], counter.again[language], counter.list[language]],
+      print: print.title[language], lead: filled(print.lead, { ticket: 'L38' }), container: print.container[language],
+      stops: [['kiosk', queues.L.name[language]], ['base', '37 + 1'], ['bridge', 'L38'], ['paper', `${QUEUE_PAGE.ticket.logo[language]}L38`]].map(([id, handed]) => [print.stops[id].title[language], handed, print.stops[id].text[language]]),
+      made: [made.title[language], ...made.texts.map((each) => each[language]), 'React · Vite · Node.js · Express · MySQL · Java · Docker'], chips: 1, header: { es: 'Configuración', en: 'Settings' }[language] }, `${language}: the words of the room, the way and the settings`);
+    assert.ok(words.lead.endsWith({ es: 'Este es el camino de L38:', en: 'This is the way L38 went:' }[language]), `${language}: the lead ends at L38`);
+
+    // Step 9: the strip's link brings the kiosk whole under the top bar.
+    for (const size of ['1440x900', '390x844']) {
+      await openQueue(language, { size });
+      await evaluate(`document.querySelector('.tn-status a').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      const from = await evaluate('scrollY');
+      await clickOn('.tn-status a');
+      const inSight = `(() => { const top = document.querySelector('.topbar').getBoundingClientRect().bottom; return [...document.querySelectorAll('.tn-queues, .tn-number')].every((node) => { const own = node.getBoundingClientRect(); return own.top >= top && own.bottom <= innerHeight; }); })()`;
+      await until(async () => (await evaluate('scrollY')) < from && evaluate(inSight), `${size} ${language}: the kiosk whole under the top bar`);
+    }
+
+    // Step 28: with a ticket too, four anchors, all in the same tab; and the contact's two buttons.
+    await openQueue(language);
+    await inRoom('F');
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target))`), ['../#turnero', '#sala', `mailto:${PROFILE.email}`, '../#turnero'], `${language}: the anchors with a ticket`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('#contacto h2, #contacto a')].map((node) => node.textContent.trim())`), [contact.title[language], PROFILE.email, { es: 'Volver al portfolio', en: 'Back to the portfolio' }[language]], `${language}: the contact`);
   }
 
   // Step 17: the copy of the capture each screen downloads is the smallest that covers it.
@@ -5041,6 +5126,7 @@ flow('Flow 38 — Turnero del CED project page: the tickets and the calls', asyn
   const minutes = (names, waits) => names.map((name, index) => [name, waits[index]]);
   const FOUND = minutes(['F12', 'L37', 'P13', 'F13', 'R03', 'L38'], [9, 8, 6, 5, 3, 2]);
   for (const language of ['es', 'en']) {
+    const other = language === 'es' ? 'en' : 'es';
     const { queues, ticket, room: { counter, none, toKiosk } } = QUEUE_PAGE;
     const say = (text, values = {}) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, value), text[language]);
     const short = (letter) => (queues[letter].short ?? queues[letter].name)[language];
@@ -5064,10 +5150,11 @@ flow('Flow 38 — Turnero del CED project page: the tickets and the calls', asyn
 
     // Step 10: calls with P and F, and with L too.
     await openQueue(language);
+    const left = (...gone) => FOUND.filter(([name]) => !gone.includes(name)).map((each) => row(each));
     for (const [acts, now] of [
-      [['call'], { large: ['3', 'F12'], previous: ['F12 3', 'F11 2', 'L36 1', 'P12 3', 'E02 1'], average: '7 min', next: next('P13', 6), call: true }],
-      [['call'], { large: ['3', 'P13'], average: '7 min', next: next('F13', 5) }],
-      [['call'], { large: ['3', 'F13'], average: '7 min', next: counter.nobody[language], call: false, list: [FOUND[1], FOUND[4], FOUND[5]].map((each) => row(each)) }],
+      [['call'], { large: ['3', 'F12'], previous: ['F12 3', 'F11 2', 'L36 1', 'P12 3', 'E02 1'], average: '7 min', next: next('P13', 6), call: true, list: left('F12') }],
+      [['call'], { large: ['3', 'P13'], previous: ['P13 3', 'F12 3', 'F11 2', 'L36 1', 'P12 3'], average: '7 min', next: next('F13', 5), list: left('F12', 'P13') }],
+      [['call'], { large: ['3', 'F13'], previous: ['F13 3', 'P13 3', 'F12 3', 'F11 2', 'L36 1'], average: '7 min', next: counter.nobody[language], call: false, list: left('F12', 'P13', 'F13') }],
       [['+L'], { next: next('L37', 8), call: true, desk: 'LPF' }], [['call'], { large: ['3', 'L37'] }]]) { await inRoom(...acts); await shows(acts.join(), now); }
     await openQueue(language);
     await inRoom('+L', 'call', 'call');
@@ -5090,7 +5177,7 @@ flow('Flow 38 — Turnero del CED project page: the tickets and the calls', asyn
     await openQueue(language);
     await inRoom('+L', '+R', 'call*5');
     await press('Enter');
-    const empty = { large: ['3', 'L38'], next: counter.empty[language], list: [], tables: 0, under: '', call: false, paper: 'L38', way: arrival.way };
+    const empty = { previous: ['L38 3', 'R03 3', 'F13 3', 'P13 3', 'L37 3'], large: ['3', 'L38'], next: counter.empty[language], list: [], tables: 0, under: '', call: false, paper: 'L38', way: arrival.way };
     await shows('nobody left', empty);
     assert.deepEqual([await page.focused(), await focusRingNow()], ['call', true], `${language}: the call button keeps the focus and its ring`);
     await saidNow();
@@ -5099,7 +5186,12 @@ flow('Flow 38 — Turnero del CED project page: the tickets and the calls', asyn
     for (const key of ['Enter', 'Space']) await press(key);
     await shows('the button off, pressed', empty);
     assert.deepEqual(await saidNow(), [], `${language}: the button off announces nothing`);
-    for (const reads of ['the other language', 'this one']) { await clickOn('[data-role="language-toggle"]'); assert.equal((await roomNow()).paper, 'L38', `${language}: L38 on the paper in ${reads}`); }
+    assert.equal(await evaluate(`document.querySelector('.tn-waiting').textContent.trim()`), counter.empty[language], `${language}: the desk says nothing else`);
+    for (const reads of [other, language]) {
+      await clickOn('[data-role="language-toggle"]');
+      const { paper, way } = await roomNow();
+      assert.deepEqual([paper, way], ['L38', ['L38', (queues.L.short ?? queues.L.name)[reads], '37 + 1', 'L38', `${ticket.logo[reads]}L38`]], `${language}: still L38 on the paper and on its way in ${reads}`);
+    }
     await inRoom('+A');
     await shows('another queue and nobody', { next: counter.empty[language], call: false });
     await inRoom('F');
@@ -5115,10 +5207,45 @@ flow('Flow 38 — Turnero del CED project page: the tickets and the calls', asyn
     for (const [act, name, count] of [['F', 'F14', 0], ['L', 'L39', 1], ['E', 'E03', 2]]) { await inRoom(act); await shows(`${name} in the list`, { list: [...others, row([name, 0], true)], under: more(count) }); }
     await inRoom('call');
     await shows('a call with nine waiting', { list: [...others.slice(1), row(['F14', 0]), row(['E03', 0], true)], under: more(1), dimmed: ['L37', 'R03', 'L38', 'E03'] });
+    await inRoom('+L', '-P');
+    await shows('other queues at the desk', { dimmed: ['P13', 'R03', 'E03'] });
   }
 }, { seconds: 40 });
 
 flow('Flow 38 — Turnero del CED project page: what moves and what does not', async () => {
+  // Steps 7 and 29: F99, then F100 and F101; never back to 1. F100 whole on the paper, on the visitor's paper, in the
+  // list, in the line of who is next and in the printer's way; and nothing past the sides, then and with nobody left.
+  await reduceMotion(true);
+  const sides = `(() => [document.documentElement.scrollWidth - innerWidth, [...document.querySelectorAll('body *:not(.tn-photo, .tn-photo *, .sr-only)')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName)])()`;
+  for (const language of ['es', 'en']) {
+    await openQueue(language);
+    await inRoom('F*86');
+    assert.deepEqual([(await roomNow()).paper, (await roomNow()).way[0]], ['F99', 'F99'], `${language}: F99`);
+    await inRoom('F');
+    // The desk takes Fotocopias alone and calls until the visitor's F100 is the next one.
+    await inRoom('-P', 'call*88');
+    const now = await roomNow();
+    assert.deepEqual([now.paper, now.way[0], now.way[3], now.strip[0], now.list.some((each) => each.startsWith('F100 ')), /\bF100\b/.test(now.next)], ['F100', 'F100', 'F100', 'F100', true, true], `${language}: F100 everywhere`);
+    const whole = async (moment) => {
+      for (const size of QUEUE_SIZES) {
+        await viewport(size);
+        await settle();
+        assert.deepEqual(await evaluate(sides), [0, []], `${size} ${language}, ${moment}: nothing past the sides`);
+        if (moment !== 'with F100') continue;
+        const cut = await evaluate(`(() => { const clear = ${CLEAR}; return [['.tn-number', '.tn-paper', 6], ['.tn-status b', '.tn-status', 4], ['.tn-waiting .is-mine th', '.tn-waiting .is-mine th', 0], ['.tn-next', '.tn-desk', 4], ['.tn-path .is-bridge .tn-handed > span', '.tn-path .is-bridge', 0], ['.tn-stub b', '.tn-stub', 2]]
+          .filter(([piece, holder, least]) => clear(document.querySelector(piece), document.querySelector(holder)) < least - .5).map(([piece]) => piece); })()`);
+        assert.deepEqual(cut, [], `${size} ${language}: F100 whole`);
+      }
+    };
+    await whole('with F100');
+    await viewport('1440x900');
+    await inRoom('F');
+    assert.equal((await roomNow()).paper, 'F101', `${language}: F101, and not back to 1`);
+    await inRoom('+P', '+L', '+E', '+A', '+R', 'call*9');
+    assert.deepEqual([(await roomNow()).list, (await roomNow()).next], [[], QUEUE_PAGE.room.counter.empty[language]], `${language}: nobody left`);
+    await whole('with nobody left');
+  }
+
   // Step 8: at these sizes the ticket comes out of view, or cut.
   await reduceMotion(true);
   for (const language of ['es', 'en']) for (const size of ['390x664', '390x844', '360x640', '320x568', '960x600', '1024x600']) {
@@ -5134,17 +5261,27 @@ flow('Flow 38 — Turnero del CED project page: what moves and what does not', a
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
     await inRoom('call', 'again', '+L', '-P');
     assert.equal(await evaluate('scrollY'), 0, `${size} ${language}: the desk never scrolls`);
+    // From the desk, where the visitor calls, with the ticket out of view.
+    await evaluate(`document.querySelector('[data-role="call"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const atDesk = await evaluate('scrollY');
+    await inRoom('+P', 'call', 'again', '-L', '+E');
+    assert.ok(atDesk > 0, `${size} ${language}: the page is at the desk`);
+    assert.equal(await evaluate('scrollY'), atDesk, `${size} ${language}: nor from the desk itself`);
+    await evaluate(`document.querySelector('.tn-turn a').scrollIntoView({ block: 'nearest', behavior: 'instant' })`);
+    await clickOn('.tn-turn a');
+    await until(() => evaluate(`(() => { const head = document.querySelector('#sala h2').getBoundingClientRect(); return head.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && head.bottom <= innerHeight; })()`), `${size} ${language}: the way to the room leaves its heading whole`);
   }
-  await openQueue('es', { size: '390x664' });
+  await openQueue('es', { size: '1440x900' });
+  await evaluate(`scrollTo({ top: document.querySelector('.tn-queues').getBoundingClientRect().top + scrollY - 100, behavior: 'instant' })`);
+  const there = await evaluate('scrollY');
   await inRoom('F');
-  await clickOn('.tn-turn a');
-  await sleep(200);
-  assert.ok(await evaluate(`document.querySelector('#sala h2').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom`), 'the way to the room leaves its heading whole');
+  assert.equal(await evaluate('scrollY'), there, '1440x900: the ticket already whole in view, nothing scrolls');
 
   // Step 20: what moves, and for how long; nothing with reduced motion.
   const moving = `document.getAnimations().filter((animation) => animation.animationName).map((animation) => [animation.animationName, animation.effect.target.className, animation.effect.getTiming().duration < 1000])`;
   await inRoom('L', 'call');
   assert.deepEqual(await evaluate(moving), [], 'nothing moves with reduced motion');
+  assert.deepEqual(await evaluate(`[getComputedStyle(document.querySelector('.tn-paper')).translate, getComputedStyle(document.querySelector('.tn-now .is-ticket')).backgroundColor]`), ['none', 'rgb(230, 230, 230)'], 'the ticket and the call show at once');
   await reduceMotion(false);
   await openQueue('es');
   assert.deepEqual(await evaluate(moving), [], 'nothing moves on arrival');
@@ -5153,6 +5290,7 @@ flow('Flow 38 — Turnero del CED project page: what moves and what does not', a
   assert.deepEqual(await evaluate(moving), [], 'nor with the minutes, nor on choosing queues');
   await inRoom('F');
   assert.deepEqual(await evaluate(moving), [['tn-print', 'tn-paper is-new', true]], 'the paper comes out');
+  assert.match(await evaluate(`getComputedStyle(document.querySelector('.tn-paper')).animationTimingFunction`), /^steps\(/, 'line by line');
   await sleep(1000);
   for (const act of ['call', 'again', 'again']) { await inRoom(act); assert.deepEqual(await evaluate(moving), [['tn-call', 'is-ticket', true]], `${act}: the tile lights up`); await sleep(1000); }
   await inRoom('F', 'call');
@@ -5178,6 +5316,12 @@ flow('Flow 38 — Turnero del CED project page: what moves and what does not', a
     };
     const start = await read();
     for (const [width, { cut }] of Object.entries(start)) assert.deepEqual(cut, [], `${width}px ${language}: no name of the desk is cut`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-attend] small')].map((node) => node.textContent)`),
+      { es: ['Librería', 'Programas', 'Fotocopias', 'Encargues', 'Prioridad', 'Retiros'], en: ['Bookshop', 'Programmes', 'Copies', 'Orders', 'Priority', 'Pick-up'] }[language], `${language}: the short names of the desk`);
+    for (const size of ['320x568', '360x640', '390x844', '430x932']) {
+      await viewport(size);
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-attend]')].filter((button) => button.querySelector('b').getBoundingClientRect().bottom > button.querySelector('small').getBoundingClientRect().top + 2).map((button) => button.dataset.attend)`), [], `${size} ${language}: each letter over its name`);
+    }
     const moments = [['F'], ['P'], ['call*4'], ['again'], ['+L', '+A', '+E', '+R', 'call*9'], ['-L', '-A', '-E', '-R', '-P', 'F*92'], ['call*92']];
     for (const acts of moments) {
       await inRoom(...acts);
@@ -5211,8 +5355,10 @@ flow('Flow 38 — Turnero del CED project page: time, ways back, readers, keyboa
     await pass(A_MINUTE - 1000);
     assert.deepEqual(await waits(), FOUND, `${language}: under a minute`);
     for (let long = 1; long <= 3; long++) { await pass(long === 1 ? 1000 : A_MINUTE); assert.deepEqual([await waits(), (await roomNow()).next], [later(long), say(counter.next, { ticket: 'F12', minutes: 9 + long })], `${language}: ${long} min later`); }
+    const stood = await evaluate(`[...document.querySelectorAll('.tn-monitor, .tn-status, [data-role="call"], .tn-waiting tbody tr')].map((node) => node.getBoundingClientRect().top + scrollY).join()`);
     await pass(22 * A_MINUTE);
     const then = await roomNow();
+    assert.deepEqual(await evaluate(`[[...document.querySelectorAll('.tn-monitor, .tn-status, [data-role="call"], .tn-waiting tbody tr')].map((node) => node.getBoundingClientRect().top + scrollY).join(), document.getAnimations().filter((animation) => animation.animationName).length]`), [stood, 0], `${language}: nothing moves with the minutes`);
     assert.deepEqual([then.next, then.date, then.average, await page.focused(), await saidNow()], [say(counter.next, { ticket: 'F12', minutes: 34 }), before.date, '6 min', 'again', []], `${language}: 25 min later`);
     await evaluate(`window.__leap(${10 * A_MINUTE}); document.dispatchEvent(new Event('visibilitychange'))`);
     assert.deepEqual(await waits(), later(35), `${language}: back in the tab`);
@@ -5233,6 +5379,8 @@ flow('Flow 38 — Turnero del CED project page: time, ways back, readers, keyboa
     const translated = await roomNow();
     assert.deepEqual([translated.paper, translated.date, translated.large, translated.previous, translated.desk, translated.lit, translated.next, translated.announced, await saidNow()],
       ['F14', { es: '31 dic 2026 20:45:45', en: '31 Dec 2026 20:45:45' }[other], ['3', 'L37'], kept.previous, 'LPF', 'F', say(counter.next, { ticket: 'P13', minutes: 9 }, other), '', []], `${language}: the room in the other language`);
+    const minutesOf = (room) => room.list.map((row) => row.match(/^\S+/)[0] + ' ' + row.match(/\d+ min$/)[0]);
+    assert.deepEqual([minutesOf(translated), parseInt(translated.average, 10), await evaluate(`document.getAnimations().filter((animation) => animation.animationName).length`)], [minutesOf(kept), parseInt(kept.average, 10), 0], `${language}: the same minutes, and nothing moves`);
 
     // Step 22: every other way back opens it as on arrival; nothing is stored or sent.
     const back = (leave, ways = ['back']) => async () => {
@@ -5287,6 +5435,15 @@ flow('Flow 38 — Turnero del CED project page: time, ways back, readers, keyboa
     for (const name of [kiosk.ask, QUEUE_PAGE.room.monitor.label]) assert.ok(groups.includes(name[language]), `${language}: the group "${name[language]}"`);
     const desk = (letter) => [letter, (queues[letter].short ?? queues[letter].name)[language]].join(' ') + (queues[letter].short ? `, ${queues[letter].name[language]}` : '');
     assert.deepEqual(named('button').sort(), [...Object.values(queues).map(({ name }) => say(kiosk.take, { queue: name[language] })), ...Object.keys(queues).map(desk), counter.call[language], counter.again[language]].sort(), `${language}: the buttons`);
+    assert.deepEqual(Object.keys(queues).map((letter) => exposed.find((node) => node.role === 'button' && node.name === desk(letter)).pressed), ['false', 'true', 'true', 'false', 'false', 'false'], `${language}: pressed or not`);
+    assert.equal(await roleOf('.tn-path ol'), 'list', `${language}: the way is a list`);
+    assert.equal(await evaluate(`[document.querySelector('.tn-path ol').localName, document.querySelectorAll('.tn-path ol > li').length].join()`), 'ol,4', `${language}: of four, in order`);
+    const spoken = spokenTexts(exposed);
+    const { monitor } = QUEUE_PAGE.room;
+    // Blink hands over the text as its capitals are drawn; as written is what the source says.
+    const written = await evaluate(`[...document.querySelectorAll('.tn-monitor :is(dt, h3, .tn-notice)')].map((node) => node.textContent)`);
+    assert.deepEqual(written, [monitor.desk, monitor.ticket, monitor.notice, monitor.previous].map((each) => each[language]), `${language}: the monitor's words are written as they are read`);
+    for (const text of written) assert.ok(spoken.some((each) => each.toLowerCase() === text.toLowerCase()), `${language}: "${text}" is read whole, not letter by letter`);
     const off = exposed.find((node) => node.role === 'button' && node.name === counter.call[language]);
     assert.deepEqual([off.disabled, off.description], [true, counter.nobody[language]], `${language}: the call button unavailable, and why`);
     assert.deepEqual([named('table'), named('columnheader')], [[counter.list[language]], ['ticket', 'queue', 'wait'].map((column) => counter.columns[column][language])], `${language}: the list is a table`);
@@ -5357,6 +5514,8 @@ flow('Flow 38 — Turnero del CED project page: time, ways back, readers, keyboa
         await arrive(module);
         await settle();
         assert.deepEqual([await isOff(), stood === await places(), (await roomNow()).date !== '', await evaluate('document.activeElement.hash')], [0, true, true, '#totem'], `${size} ${language}: the module arrives, the buttons answer, nothing moves and the focus stays`);
+        await inRoom('F');
+        assert.equal((await roomNow()).paper, 'F14', `${size} ${language}: a button answers`);
       } finally {
         await network(false);
       }
@@ -5374,11 +5533,43 @@ flow('Flow 38 — Turnero del CED project page: time, ways back, readers, keyboa
       await sleep(400);
       assert.deepEqual([await isOff(), [await look(), await roomNow()]], [14, arrived], `${language}: scripts off, the room as on arrival and its buttons off`);
       await unlit('scripts off');
+      for (const size of PAINTED_SIZES) {
+        await viewport(size);
+        await sleep(200);
+        assert.deepEqual(await paintedContrast(undefined, { scripts: false }), [], `${size} ${language}: contrast as painted, scripts off`);
+      }
     } finally {
       await send('Emulation.setScriptExecutionDisabled', { value: false });
     }
   }
 }, { seconds: 90 });
+
+// Steps 18 and 19 at each width of their two ranges: the flow above reads a sample of them after more acts.
+for (const language of ['es', 'en']) {
+  flow(`Flow 38 — Turnero del CED project page: at each width, ${language}`, async () => {
+    const widths = [[320, 420], [940, 1300]].flatMap(([from, to]) => Array.from({ length: to - from + 1 }, (_, at) => from + at));
+    await reduceMotion(true);
+    await openQueue(language, { size: '1440x900' });
+    const read = async () => {
+      const found = [];
+      for (const width of widths) {
+        await viewport(`${width}x900`);
+        found.push(await evaluate(`(() => { const clear = ${CLEAR}; return [['.tn-monitor', '.tn-status', '[data-role="call"]'].map((selector) => Math.round((document.querySelector(selector).getBoundingClientRect().top + scrollY) * 10) / 10).join(),
+          [...document.querySelectorAll('[data-attend]')].filter((button) => [...button.children].some((piece) => clear(piece, button) < 2 || piece.scrollWidth > piece.clientWidth + 1)).map((button) => button.textContent).join()]; })()`));
+      }
+      return found;
+    };
+    const start = await read();
+    assert.deepEqual(start.flatMap(([, cut], at) => (cut ? [`${widths[at]}: ${cut}`] : [])), [], `${language}: no name of the desk is cut`);
+    // A ticket, another, the calls until it is the visitor's, a repeat, and the calls until nobody is left.
+    for (const acts of [['F'], ['P'], ['call*4'], ['again'], ['+L', '+A', '+E', '+R', 'call*9']]) {
+      await inRoom(...acts);
+      const now = await read();
+      assert.deepEqual(now.flatMap(([places, cut], at) => (places === start[at][0] && !cut ? [] : [`${widths[at]}: ${places} was ${start[at][0]} ${cut}`])), [], `${language}, after ${acts.join(', ')}: the monitor, the strip and the call button stand still`);
+    }
+    await reduceMotion(false);
+  }, { seconds: 45 });
+}
 
 flow('Flow 39 — reiBOT project page', async () => {
   const PATH = 'reibot/';
