@@ -930,10 +930,9 @@ body.turnero {
 .room-page h1 em { font-style: normal; color: var(--c); }
 .project.turnero .pitch { max-width: 33em; margin: 14px 0 0; color: var(--text); font-size: 16.5px; line-height: 1.45; }
 .project .tn-ask { margin: 14px 0 16px; color: var(--c); font-size: 17px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
-.tn-photo { --from: 556; --to: 1205; position: relative; height: calc((var(--to) - var(--from)) * var(--u)); overflow: hidden; }
+.tn-photo { --from: 556; --to: 1205; --right: calc(-1 * clamp(0px, 360 * var(--u) - max(0px, (100vw - 430px) * .66), 360 * var(--u))); position: relative; height: calc((var(--to) - var(--from)) * var(--u)); overflow: hidden; }
 .tn-photo img, .tn-queues { position: absolute; }
 .tn-photo img { top: calc(var(--from) * -1 * var(--u)); right: var(--right); width: calc(1560 * var(--u)); max-width: none; height: auto; aspect-ratio: 1560 / 1350; }
-.tn-photo { --right: calc(-1 * clamp(0px, 360 * var(--u) - max(0px, (100vw - 430px) * .66), 360 * var(--u))); }
 .tn-queues { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); top: calc((607 - var(--from)) * var(--u)); right: calc(var(--right) + 159 * var(--u)); width: calc(943 * var(--u)); height: calc(506 * var(--u)); }
 .tn-queues button { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: 600 12px/1 var(--font); text-align: left; cursor: pointer; }
 .turnero main button:is(:disabled, [aria-disabled="true"]) { cursor: default; }
@@ -1051,11 +1050,12 @@ body.turnero {
 .turnero .cta > p { margin-top: 16px; color: var(--text); font-size: 19px; }
 
 /* Where a queue's name does not fit beside its letter on the desk's buttons, it goes under it. */
-@media (max-width: 479px) {
+@media (max-width: 479px), (min-width: 960px) and (max-width: 1199px) {
   .tn-desk fieldset button { flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; padding-inline: 2px; }
+}
+@media (max-width: 479px) {
   .tn-before ol:has(.is-long) b { font-size: 19px; line-height: 24px; }
 }
-@media (min-width: 960px) and (max-width: 1199px) { .tn-desk fieldset button { flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; padding-inline: 2px; } }
 /* A short phone: the room for the sixth queue comes out of what separates the texts and of the photo above the first one. */
 @media (max-width: 719px) and (max-height: 663px) {
   .turnero .kicker { margin-bottom: 4px; }

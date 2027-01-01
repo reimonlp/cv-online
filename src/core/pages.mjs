@@ -15,7 +15,7 @@ import { page as menu } from './page-menu.mjs';
 import { page as disparate } from './page-disparate.mjs';
 import { textPairs } from './panels.mjs';
 
-export { codeParts, groupedNumber, sectionCall, sectionName } from './page-parts.mjs';
+export { codeParts, groupedNumber, sectionName } from './page-parts.mjs';
 export { shoppingNeed } from './page-menu.mjs';
 
 // R48 (S2, S16): the projects with a page of their own; each is served at `<id>/`.

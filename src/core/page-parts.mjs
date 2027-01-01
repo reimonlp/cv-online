@@ -58,15 +58,6 @@ export function sectionName(section) {
   return { es: unnumbered(section.name.es), en: unnumbered(section.name.en) };
 }
 
-// R51 (S19, S20): the monitor's call that opens a section, { word: { es, en }, number: 'T01' … }, the number being the section's
-// place; undefined on a page without calls or for anything that is not one of its sections.
-export function sectionCall(page, section) {
-  if (!page?.call) return undefined;
-  const place = page.sections.indexOf(section);
-  if (place < 0) return undefined;
-  return { word: page.call, number: `T${String(place + 1).padStart(2, '0')}` };
-}
-
 // R50 (S8, S9): what Tareas Hogar's open row says at a step: the step in view and why it is alone. Here, and not with the
 // rules of the row, because the layout that writes the arriving row is loaded by every project page.
 export const openRow = (chore, step, language) => ({

@@ -3,6 +3,16 @@ import { contactCall, fromPanel, windowCapture } from './page-parts.mjs';
 import { panel, shot, t, tech } from './panels.mjs';
 import { DESK, OPENING, QUEUES, roomOf } from './queue.mjs';
 
+// The queues of the kiosk, by letter: as its photo writes them, and in short.
+const QUEUE_NAMES = {
+  L: { name: t('Librería', 'Bookshop') },
+  P: { name: t('Programas', 'Programmes') },
+  F: { name: t('Fotocopias', 'Copies') },
+  E: { name: t('Encargues de libros', 'Book orders'), short: t('Encargues', 'Orders') },
+  A: { name: t('Embarazadas, personas con discapacidad y profesores', 'Pregnancy, disability and teaching staff'), short: t('Prioridad', 'Priority') },
+  R: { name: t('Retiro de pedidos', 'Order pick-up'), short: t('Retiros', 'Pick-up') }
+};
+
 // The Turnero del CED page (R51): it does what the system does. The kiosk of the photo gives a ticket, the desk calls it and the
 // room's monitor shows it, worked out by core/queue. It gives no usage figures, and neither links nor names the repository.
 function turneroPage() {
@@ -32,15 +42,8 @@ function turneroPage() {
       photo: { src: project.photos[0], alt: t('El tótem de la fotocopiadora del CED, con sus seis colas', 'The CED copy centre kiosk, with its six queues') },
       take: t('Sacar turno: {queue}', 'Take a ticket: {queue}')
     },
-    // The queues by letter, in the kiosk's order: as its photo writes them, and in short.
-    queues: Object.fromEntries(QUEUES.map((letter) => [letter, {
-      L: { name: t('Librería', 'Bookshop') },
-      P: { name: t('Programas', 'Programmes') },
-      F: { name: t('Fotocopias', 'Copies') },
-      E: { name: t('Encargues de libros', 'Book orders'), short: t('Encargues', 'Orders') },
-      A: { name: t('Embarazadas, personas con discapacidad y profesores', 'Pregnancy, disability and teaching staff'), short: t('Prioridad', 'Priority') },
-      R: { name: t('Retiro de pedidos', 'Order pick-up'), short: t('Retiros', 'Pick-up') }
-    }[letter]])),
+    // In the kiosk's order.
+    queues: Object.fromEntries(QUEUES.map((letter) => [letter, QUEUE_NAMES[letter]])),
     ticket: {
       logo: t('Fotocopiadora del CED', 'CED copy centre'),
       last: t('El último número que salió', 'The last number issued'),

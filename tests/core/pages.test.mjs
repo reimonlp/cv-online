@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 import { deskQueueName } from '../../src/core/page-parts.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
@@ -1288,10 +1288,6 @@ test('R64 (S1, S13, S14, S15): its links are the back link, three buttons, the b
   assert.deepEqual(links(disparate), ['../#disparate', '#contacto', 'https://disparate.com.ar/', '#produccion', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#disparate']);
   assert.deepEqual(disparate.colophon.chips.map(({ es }) => es), ['Astro', 'TypeScript', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'GitHub Pages', 'Vitest', 'fast-check', 'Playwright']);
   assert.doesNotMatch(JSON.stringify(disparate), /github\.com|https?:\/\/(?!disparate\.com\.ar\/")/i);
-});
-
-test('R51, R64: a moment is no section, so it has no call', () => {
-  for (const moment of Object.values(disparate.moments)) assert.equal(sectionCall(disparate, moment), undefined);
 });
 
 const unchanged = { answer: FORMER, changed: false, lines: [{ mark: ' ', text: FORMER }] };

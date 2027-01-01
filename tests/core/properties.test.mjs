@@ -5,7 +5,7 @@ import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/co
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, splitLastWord } from '../../src/core/panels.mjs';
 import { MENU, PRICES, asIn2021, costToMake, costing, cutByCost, menuNews, preparationCost, priceRange, repriced, salePrice } from '../../src/core/costing.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { FRESH, choreTexts, hourOf, nextChore, returnDate } from '../../src/core/chore.mjs';
 import { LONGEST_NAME, fitName, groupName, monthOf, otherDivision, parseGroup, sheetOf, typedName } from '../../src/core/timetable.mjs';
@@ -418,7 +418,7 @@ test('property: a project page built on a private repository, or linking none, l
 });
 
 test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a projection screen a described image, and a frame is one the UI knows (R52, R53, R54)", () => {
-  const FRAMES = ['window', 'tv', 'screen', 'photo', 'chat', undefined];
+  const FRAMES = ['window', 'screen', 'photo', 'chat', undefined];
   const captures = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => captures(item, found));
     else if (node && typeof node === 'object') {
@@ -555,32 +555,6 @@ test('property: a step mark is human or loop, at most one of each, only on the b
     for (const section of page.sections.filter((one) => one.summary)) {
       for (const language of LANGUAGES) assert.doesNotMatch(section.summary[language], /\d/, section.id);
     }
-  }
-});
-
-test('property: a section has a call exactly when its page has call data, numbered by its place, unique and in section order; nothing else has one (R51)', () => {
-  for (const page of PAGES) {
-    const calls = sectionsOf(page).map((section) => sectionCall(page, section));
-    if (!page.call) {
-      assert.ok(calls.every((call) => call === undefined), page.id);
-      continue;
-    }
-    assert.deepEqual(calls.map((call) => call.number), calls.map((_, place) => `T0${place + 1}`), page.id);
-    for (const call of calls) for (const language of LANGUAGES) assert.ok(call.word[language].trim(), `${page.id}: ${language}`);
-    for (const other of [page.contact, page.sections[0] && { ...page.sections[0] }, undefined, null]) assert.equal(sectionCall(page, other), undefined, page.id);
-  }
-  const next = random(41);
-  for (let round = 0; round < 100; round += 1) {
-    const page = { call: { es: 'Turno', en: 'Ticket' }, sections: Array.from({ length: Math.floor(next() * 150) }, (_, index) => ({ id: `s${index}` })) };
-    const before = structuredClone(page);
-    const numbers = page.sections.map((section) => sectionCall(page, section).number);
-    numbers.forEach((number, place) => {
-      assert.match(number, /^T\d{2,}$/);
-      assert.equal(Number(number.slice(1)), place + 1);
-    });
-    assert.equal(new Set(numbers).size, numbers.length);
-    assert.deepEqual(page, before, 'asking changes nothing');
-    assert.equal(sectionCall({ ...page, call: undefined }, page.sections[0]), undefined);
   }
 });
 

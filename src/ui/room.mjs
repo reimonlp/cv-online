@@ -1,7 +1,7 @@
 // The copy centre of Turnero's page (R51): the visitor takes a ticket at the kiosk of the photo and calls it from a desk, and
 // what the page says of the room is worked out again (core/queue). Nothing is stored, and nothing leaves the browser.
 import { attend, callAgain, callNext, OPENING, passTo, roomOf, take } from '../core/queue.mjs';
-import { calledSaid, onPageShow, ROOM_PARTS, takenSaid } from './project.mjs';
+import { calledSaid, onPageRestore, ROOM_PARTS, takenSaid, writeNew } from './project.mjs';
 
 const MINUTE = 60000;
 const EVERY_PART = Object.keys(ROOM_PARTS);
@@ -15,11 +15,6 @@ let touched;
 // The date and time as the printer writes them: a short date and the time to the second.
 const stamp = (time, language) => `${time.toLocaleDateString(language === 'es' ? 'es' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replaceAll(' ', '\u00a0')} ${time.toLocaleTimeString('en-GB', { hour12: false })}`;
 
-// Writes only what differs: a text that stays is not touched.
-const write = (node, text) => {
-  if (node.textContent !== text) node.textContent = text;
-};
-
 export function enableRoom(document, page, language) {
   if (!document.querySelector('.tn-queues')) return;
   const view = document.defaultView;
@@ -30,7 +25,7 @@ export function enableRoom(document, page, language) {
   const now = () => (Date.now() - arrived) / MINUTE;
 
   const writeDate = () => {
-    write(find('printed-at'), stamp(new Date(arrived + roomOf(room).printed.at * MINUTE), language));
+    writeNew(find('printed-at'), stamp(new Date(arrived + roomOf(room).printed.at * MINUTE), language));
   };
   // Draws the named parts again, and sets every button as the room has it.
   const draw = (parts) => {
@@ -53,7 +48,7 @@ export function enableRoom(document, page, language) {
   const keepTime = () => {
     room = passTo(room, now());
     const fresh = drawn('waiting').querySelectorAll(FIGURES);
-    standing('waiting').querySelectorAll(FIGURES).forEach((figure, index) => write(figure, fresh[index].textContent));
+    standing('waiting').querySelectorAll(FIGURES).forEach((figure, index) => writeNew(figure, fresh[index].textContent));
     clearTimeout(timer);
     timer = setTimeout(keepTime, MINUTE - ((Date.now() - arrived) % MINUTE));
   };
@@ -90,8 +85,7 @@ export function enableRoom(document, page, language) {
   onCall('again', callAgain);
 
   // Nothing of the room outlives the visit: Back brings the whole page as it was left.
-  onPageShow(document, ({ persisted }) => {
-    if (!persisted) return;
+  onPageRestore(document, () => {
     room = OPENING;
     arrived = Date.now();
     touched = undefined;

@@ -1,7 +1,7 @@
 // The timetable of Curso Inicial's page: the visitor types a group, or passes to the other division, and what the page says
 // of it is worked out again (core/timetable). Nothing is stored, and nothing leaves the browser.
 import { fitName, groupName, otherDivision, parseGroup, sheetOf, typedName } from '../core/timetable.mjs';
-import { COURSE_PARTS, onPageShow, swapText, wrongGroup } from './project.mjs';
+import { COURSE_PARTS, onPageRestore, swapText, wrongGroup, writeNew } from './project.mjs';
 
 // The days that change arrive one after the other, as the app walked the course.
 function markMoved(before, after) {
@@ -47,8 +47,7 @@ export function enableMonth(document, page, language) {
     field.setAttribute('aria-invalid', String(Boolean(wrong)));
     find('hint').textContent = wrong || page.ask.hint[language];
   };
-  // A live region is written only when it says something new.
-  const announce = (text) => { if (find('announced').textContent !== text) find('announced').textContent = text; };
+  const announce = (text) => writeNew(find('announced'), text);
   // The month is announced when it changes, and when the visitor goes back to it from a name that does not exist.
   const choose = (next) => {
     const changes = groupName(next) !== groupName(group);
@@ -101,8 +100,7 @@ export function enableMonth(document, page, language) {
     choose(next);
   });
   // Nothing of the group outlives the visit (R53): Back brings the whole page as it was left.
-  onPageShow(document, ({ persisted }) => {
-    if (!persisted) return;
+  onPageRestore(document, () => {
     group = page.first.group;
     write(group);
     say('');

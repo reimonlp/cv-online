@@ -1,10 +1,7 @@
 // The chore of Tareas Hogar's page: the row, the reason beside it and the history follow what the visitor does. The row
 // is written whole by the page; this shows the part each moment needs. Nothing is stored, and nothing leaves the browser.
 import { FRESH, choreTexts, nextChore } from '../core/chore.mjs';
-import { onPageShow } from './project.mjs';
-
-// A live region is written only when what it says changes, so nothing is announced on arrival.
-const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+import { onPageRestore, writeNew } from './project.mjs';
 
 export function enableChore(document, chore, language) {
   const row = document.querySelector('[data-role="chore"]');
@@ -18,9 +15,10 @@ export function enableChore(document, chore, language) {
     const texts = choreTexts(chore, state, language, new Date());
     row.classList.toggle('is-done', Boolean(done));
     check.checked = Boolean(done);
-    write(find('chore-step'), texts.step);
-    write(find('chore-back'), texts.back);
-    write(find('chore-reason'), texts.reason);
+    // Live regions: nothing is announced on arrival.
+    writeNew(find('chore-step'), texts.step);
+    writeNew(find('chore-back'), texts.back);
+    writeNew(find('chore-reason'), texts.reason);
     find('chore-previous').hidden = !step;
     for (const role of ['chore-undo', 'chore-wait', 'history-entry']) find(role).hidden = !done;
     find('history-empty').hidden = Boolean(done);
@@ -47,5 +45,5 @@ export function enableChore(document, chore, language) {
   show();
 
   // Nothing of the row outlives the visit (R50): Back brings the whole page as it was left.
-  onPageShow(document, ({ persisted }) => { if (persisted) { state = FRESH; show(); } });
+  onPageRestore(document, () => { state = FRESH; show(); });
 }

@@ -92,6 +92,12 @@ const builtWith = (document, section, language) => [
   body(document, section, language)
 ];
 
+// A band across the page under its heading, its content in the box classed `inner`.
+const band = (document, language, inner) => ({ id, title }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
+  h(document, 'div', { class: inner }, h(document, 'h2', { id: `${id}-title` }, title[language]), ...children));
+// A project's chips as one line of text.
+const chipLine = (chips, language) => chips.map((chip) => chip[language]).join(' · ');
+
 // The section bodies more than one layout takes, or that stand as they are: `head` is the section's name line with its heading.
 const BODIES = {
   // Germinator's layers, from the interface down to the board, with the link to the next one between them.
@@ -239,6 +245,12 @@ export function onPageShow(document, listener) {
   document.addEventListener('project:change', () => view.removeEventListener('pageshow', listener), { once: true });
 }
 
+// What a visitor did is dropped when the page comes back as it was left, from the back/forward cache.
+export const onPageRestore = (document, startOver) => onPageShow(document, ({ persisted }) => { if (persisted) startOver(); });
+
+// A text is written only when it differs: one that stays is not touched, and a live region says nothing again.
+export const writeNew = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
 // ---------- Pyzza!: the pizza whole, cut by what it costs, and the menu that a price moves ----------
 
 const polar = (turn, radius) => [300 + radius * Math.sin(turn * 2 * Math.PI), 300 - radius * Math.cos(turn * 2 * Math.PI)].map((value) => value.toFixed(1));
@@ -354,7 +366,7 @@ function pyzzaLayout(document, page, language) {
         h(document, 'div', { class: 'pz-words' },
           h(document, 'h2', { id: `${made.id}-title` }, say(made.title)),
           made.texts.map((text) => h(document, 'p', { class: 'pz-lead' }, say(text))),
-          h(document, 'p', { class: 'pz-with' }, made.chips.map(say).join(' · '))),
+          h(document, 'p', { class: 'pz-with' }, chipLine(made.chips, language))),
         made.windows.map((capture) => h(document, 'figure', {}, still(document, capture, language))))),
     contact(document, page.contact, language)
   ];
@@ -556,8 +568,7 @@ function cursoLayout(document, page, language) {
   const { seal } = panel('curso-inicial');
   const { original } = page;
   const drawn = (part) => COURSE_PARTS[part](document, page, page.first, language);
-  const section = ({ id, title }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
-    h(document, 'div', { class: 'ci-inner' }, h(document, 'h2', { id: `${id}-title` }, title[language]), ...children));
+  const section = band(document, language, 'ci-inner');
   return [
     h(document, 'section', { class: 'ci-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'ci-copy' },
@@ -577,7 +588,7 @@ function cursoLayout(document, page, language) {
         h(document, 'div', {},
           h(document, 'h2', { id: `${original.id}-title` }, original.title[language]),
           h(document, 'p', { class: 'ci-lead' }, original.text[language]),
-          h(document, 'p', { class: 'ci-with' }, original.chips.map((chip) => chip[language]).join(' · '))),
+          h(document, 'p', { class: 'ci-with' }, chipLine(original.chips, language))),
         h(document, 'figure', {}, still(document, page.capture, language, { sizes: ORIGINAL_WIDTH })))),
     contact(document, page.contact, language)
   ];
@@ -792,8 +803,7 @@ const roomCounter = (document, page, language) => {
 function turneroLayout(document, page, language) {
   const { kiosk, room, print, made } = page;
   const drawn = (part) => ROOM_PARTS[part](document, page, page.first, language);
-  const section = ({ id, title }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
-    h(document, 'div', { class: 'tn-inner' }, h(document, 'h2', { id: `${id}-title` }, title[language]), ...children));
+  const section = band(document, language, 'tn-inner');
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'tn-card' },
@@ -814,7 +824,7 @@ function turneroLayout(document, page, language) {
         h(document, 'div', {},
           h(document, 'h2', { id: `${made.id}-title` }, made.title[language]),
           made.texts.map((text) => h(document, 'p', { class: 'tn-lead' }, text[language])),
-          h(document, 'p', { class: 'tn-with' }, made.chips.map((chip) => chip[language]).join(' · '))),
+          h(document, 'p', { class: 'tn-with' }, chipLine(made.chips, language))),
         h(document, 'figure', {}, still(document, page.capture, language, { sizes: imageEntry(page.capture.src).sizes })))),
     contact(document, page.contact, language)
   ];
@@ -895,7 +905,7 @@ function tareasLayout(document, page, language) {
         h(document, 'i', { 'aria-hidden': 'true' }, '✓'), h(document, 'h3', {}, h(document, 's', {}, say(item.name))), text(item.why, 'th-why'))))),
     block(made, 'th-made', title(made),
       h(document, 'div', {}, made.texts.map((item) => text(item)),
-        h(document, 'p', { class: 'th-with' }, made.chips.map(say).join(' · ')),
+        h(document, 'p', { class: 'th-with' }, chipLine(made.chips, language)),
         h(document, 'p', { class: 'th-links' }, made.links.map((item) => link(document, item, language, { class: 'more' }))))),
     contact(document, page.contact, language)
   ];
@@ -1062,7 +1072,7 @@ function tendalLine(document, line, answer, language) {
 const tendalColophon = (document, colophon, language) => h(document, 'section', { class: 'md-colophon', 'aria-labelledby': `${colophon.id}-title` },
   h(document, 'h2', { id: `${colophon.id}-title` }, colophon.title[language]),
   h(document, 'p', {}, colophon.text[language]),
-  h(document, 'p', { class: 'md-made' }, colophon.chips.map((chip) => chip[language]).join(' · ')),
+  h(document, 'p', { class: 'md-made' }, chipLine(colophon.chips, language)),
   link(document, colophon.more, language, { class: 'more' }));
 
 function disparateLayout(document, page, language) {

@@ -2,7 +2,7 @@
 // eleven prices are worked out again (core/costing). Nothing is stored, and nothing leaves the browser.
 import { PRICES, asIn2021, costToMake, costing, menuNews, repriced } from '../core/costing.mjs';
 import { pesos } from '../core/panels.mjs';
-import { onPageShow, priceShown } from './project.mjs';
+import { onPageRestore, priceShown, writeNew } from './project.mjs';
 
 export function enablePrices(document, { supplies, says, menu, costs }, language) {
   const board = document.querySelector('[data-role="prices"]');
@@ -67,9 +67,9 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
     slider.value = prices[id];
     show();
   };
-  // A live region is written only when it says something new: with the keys each press ends a move.
+  // With the keys each press ends a move: the same sentence is not said again.
   const announced = find('announced');
-  const say = () => { if (announced.textContent !== summary()) announced.textContent = summary(); };
+  const say = () => writeNew(announced, summary());
   const reset = () => { prices = { ...PRICES }; pick(); };
 
   slider.addEventListener('input', () => { prices[picked().id] = Number(slider.value); show(); });
@@ -79,8 +79,7 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
   for (const control of board.querySelectorAll('[disabled]')) control.disabled = false;
   pick();
   // Nothing of the menu outlives the visit (R55): Back brings the whole page as it was left.
-  onPageShow(document, ({ persisted }) => {
-    if (!persisted) return;
+  onPageRestore(document, () => {
     board.querySelector('[name="supply"]').checked = true;
     announced.textContent = '';
     reset();
