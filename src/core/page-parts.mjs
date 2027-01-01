@@ -73,3 +73,12 @@ export const openRow = (chore, step, language) => ({
   step: `${(step ? chore.laterLead : chore.stepLead)[language]} ${chore.steps[step][language]}`,
   reason: chore.reasons.steps[step][language]
 });
+
+// R51 (Turnero readers): the accessible name of a queue's button at Turnero's desk, { es, en }: the letter and the short name, as
+// the button shows them, and the full one after them where it differs. Here, and not with the rules of the queue, because the
+// layout that writes it does not load them.
+export function deskQueueName(queues, letter) {
+  const { name, short } = queues[letter];
+  const said = (language) => (short ? `${letter} ${short[language]}, ${name[language]}` : `${letter} ${name[language]}`);
+  return { es: said('es'), en: said('en') };
+}

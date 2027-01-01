@@ -92,7 +92,7 @@ test('every listed image declares the width and height of its largest file on di
 });
 
 test('the full size of a screenshot comes from its path, whatever folder it is in', () => {
-  assert.deepEqual(fullSize('assets/site/turnero-monitor.webp'), { width: 2880, height: 1620 });
+  assert.deepEqual(fullSize('assets/site/turnero-config.webp'), { width: 2560, height: 1440 });
   assert.deepEqual(fullSize('/assets/site/pyzza-ingredientes-lista.webp'), { width: 1118, height: 1214 });
   assert.deepEqual(fullSize('th-panel.webp'), { width: 1170, height: 2532 });
 });
@@ -120,7 +120,7 @@ test('R55 (S22): the photos of the Pyzza! page are registered, as small as they 
 
 test('an image not listed has no known full size', () => {
   assert.equal(fullSize('assets/site/curso-sello.webp'), null);
-  assert.equal(fullSize('assets/site/turnero-monitor-640.webp'), null);
+  assert.equal(fullSize('assets/site/turnero-config-640.webp'), null);
 });
 
 test('R17 (S6): the Margarita costing capture is the cropped one; the uncropped capture leaves the page', () => {
@@ -137,6 +137,13 @@ test('R51 (S3): the kiosk photo is one picture of 1560 by 1350 with a 1000px cop
   assert.equal(webpSize('assets/site/turnero-kiosk-1000.webp').width, 1000);
   assert.deepEqual(Object.keys(IMAGES).filter((file) => file.startsWith('turnero-ced')), []);
   assert.equal(fullSize('assets/site/turnero-ced.webp'), null);
+});
+
+test('R51, R58 (S25, S40): the page draws the monitor and the desk: their captures are neither registered nor on disk, copies included', () => {
+  for (const gone of ['turnero-monitor', 'turnero-puesto']) {
+    assert.equal(fullSize(`assets/site/${gone}.webp`), null, gone);
+    for (const file of [`${gone}.webp`, `${gone}-640.webp`]) assert.equal(existsSync(`assets/site/${file}`), false, file);
+  }
 });
 
 test('R51 (S4): screens under 720px wide ask for the 1000px copy of the kiosk photo, up to three pixels per point', () => {

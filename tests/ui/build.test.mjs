@@ -188,21 +188,26 @@ test('a page loads the data of no other page, the portfolio that of none, and as
 });
 
 // What a search engine or a browser without scripts reads: the module adds behaviour, never content.
-// The three exceptions, by name (§7): the ten texts that only a later moment of Tareas Hogar's row shows (R50), the six
-// that only a moved price or another ingredient shows on Pyzza!'s menu (R55), and the one that only a name that does not exist
-// shows on Curso Inicial (R53).
+// The four exceptions, by name (§7): the ten texts that only a later moment of Tareas Hogar's row shows (R50), the six
+// that only a moved price or another ingredient shows on Pyzza!'s menu (R55), the one that only a name that does not exist
+// shows on Curso Inicial (R53), and the twelve that only a later moment of Turnero's room shows (R51).
 const packOf = (prices, supply) => prices.supplies.find(({ id }) => id === supply).pack;
-const LATER_COUNT = { 'tareas-hogar': 10, pyzza: 6, 'curso-inicial': 1 };
+const LATER_COUNT = { 'tareas-hogar': 10, pyzza: 6, 'curso-inicial': 1, turnero: 12 };
 const LATER_MOMENTS = {
   'tareas-hogar': ({ chore }) => [
     chore.laterLead, chore.steps[1], chore.steps[2], chore.back.lead, chore.back.distance,
     chore.reasons.steps[1], chore.reasons.steps[2], chore.reasons.whole, chore.reasons.minimum, chore.history.minimum
   ],
   pyzza: ({ prices }) => [packOf(prices, 'yeast'), packOf(prices, 'olive'), prices.says.same, prices.says.one, prices.says.many, prices.says.all],
-  'curso-inicial': ({ ask }) => [ask.wrong]
+  'curso-inicial': ({ ask }) => [ask.wrong],
+  turnero: ({ ticket, room: { counter, said } }) => [
+    ticket.mine, ticket.ahead.none, ticket.ahead.one, ticket.ahead.many, ticket.called, ticket.toRoom.label,
+    counter.justNow, counter.nobody, counter.you, counter.more, counter.empty, said
+  ]
 };
-// The other texts of Curso Inicial with a gap to fill are carried with the values of M7A, its group on arrival (§7, R53).
-const both = (es, en) => ({ es, en });
+// The other texts with a gap to fill are carried with the values of the arrival (§7): those of M7A on Curso Inicial (R53), and
+// on Turnero those of its room as found, with L38 on the paper (R51).
+const both = (es, en = es) => ({ es, en });
 const FILLED = {
   'curso-inicial': ({ ask, month, room, grid, code }) => new Map([
     [ask.swap, [both('Ver la división B', 'See division B')]],
@@ -220,10 +225,22 @@ const FILLED = {
     [code.texts[1], [both(
       'El código era también la dirección de cada horario, /c/0001: un solo enlace le servía a todo el grupo.',
       'The code was also the address of each timetable, /c/0001: one link was enough for the whole group.')]]
+  ]),
+  turnero: ({ kiosk, room: { counter }, print }) => new Map([
+    [kiosk.take, [
+      both('Sacar turno: Librería', 'Take a ticket: Bookshop'), both('Sacar turno: Programas', 'Take a ticket: Programmes'), both('Sacar turno: Fotocopias', 'Take a ticket: Copies'),
+      both('Sacar turno: Encargues de libros', 'Take a ticket: Book orders'), both('Sacar turno: Retiro de pedidos', 'Take a ticket: Order pick-up'),
+      both('Sacar turno: Embarazadas, personas con discapacidad y profesores', 'Take a ticket: Pregnancy, disability and teaching staff')]],
+    [counter.title, [both('Puesto 3', 'Desk 3')]],
+    [counter.next, [both('Sigue F12, esperando hace 9 min', 'F12 is next, 9 min waiting')]],
+    [counter.minutes, [9, 8, 6, 5, 3, 2].map((minutes) => both(`${minutes} min`))],
+    [print.lead, [both(
+      'La impresora térmica solo tenía driver para una versión antigua de Ubuntu. En lugar de atar todo el sistema a esa máquina, encerré el driver en un contenedor y le puse adelante un puente en Java. Este es el camino de L38:',
+      'The thermal printer only had a driver for an old Ubuntu release. Instead of tying the whole system to that machine, I sealed the driver in a container and put a Java bridge in front of it. This is the way L38 went:')]]
   ])
 };
 
-test('the HTML of each page carries every text of its data in both languages, with no script run, but the ten of the later moments of Tareas Hogar\'s row, the six of a moved price or another ingredient of Pyzza! and the one for a name that does not exist of Curso Inicial, which it does not', async () => {
+test('the HTML of each page carries every text of its data in both languages, with no script run, but the ten of the later moments of Tareas Hogar\'s row, the six of a moved price or another ingredient of Pyzza!, the one for a name that does not exist of Curso Inicial and the twelve of the later moments of Turnero\'s room, which it does not', async () => {
   const { JSDOM } = await import('jsdom');
   const { PAGES, pageStrings } = await import('../../src/core/pages.mjs');
   execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
@@ -254,6 +271,9 @@ test('the HTML of each page carries every text of its data in both languages, wi
         return left !== before && later.includes(text);
       });
       assert.deepEqual(carried.map((text) => text[language]), [], `${page.id} ${language}: only later is it shown`);
+      // A text as short as "vos" goes out with its neighbours above: no element says one of them and nothing else.
+      const alone = [...root.querySelectorAll('*')].map((node) => node.textContent.trim()).filter((said) => later.some((text) => text[language] === said));
+      assert.deepEqual(alone, [], `${page.id} ${language}: only later is it shown`);
     }
   }
 });

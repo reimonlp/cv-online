@@ -20,14 +20,6 @@ describe('Germinator header', () => {
   });
 });
 
-describe('Turnero calls', () => {
-  test('each section opens on its decorative call, with the word and the number of its turn', () => {
-    const calls = [...render('turnero').querySelectorAll('.tn-call')];
-    expect(calls.map((call) => [call.querySelector('small').textContent, call.querySelector('b').textContent, call.getAttribute('aria-hidden')]))
-      .toEqual(['T01', 'T02', 'T03', 'T04', 'T05'].map((number) => ['Turno', number, 'true']));
-  });
-});
-
 describe('Centro de Estudiantes election bars', () => {
   test('each list\'s bar is filled to its votes over the most voted list\'s', () => {
     const fills = [...render('centro-estudiantes').querySelectorAll('.cs-count .fill')];

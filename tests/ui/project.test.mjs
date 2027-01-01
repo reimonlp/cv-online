@@ -26,11 +26,11 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50, R53, R55); any other language falls back to Spanish', () => {
-  // The name line of each part: on Tareas Hogar (R50), on Pyzza! (R55) and on Curso Inicial (R53) none has one.
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50, R51, R53, R55); any other language falls back to Spanish', () => {
+  // The name line of each part: on Tareas Hogar (R50), on Pyzza! (R55), on Curso Inicial (R53) and on Turnero (R51) none has one.
   const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments ?? {}).map(({ mark }) => mark));
-  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all of them, eight on Tareas Hogar, five on Pyzza! and six on Curso Inicial.
-  const unnamed = (page) => ({ 'tareas-hogar': 8, pyzza: 5, 'curso-inicial': 6 })[page.id] ?? 2;
+  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all of them, eight on Tareas Hogar, five on Pyzza! and on Turnero and six on Curso Inicial.
+  const unnamed = (page) => ({ 'tareas-hogar': 8, pyzza: 5, 'curso-inicial': 6, turnero: 5 })[page.id] ?? 2;
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
@@ -238,17 +238,35 @@ test('the Germinator page draws its layers with a link between them, its five cu
   assert.deepEqual([...document.querySelectorAll('.gm-pins > li')].map((item) => item.textContent), uses.map((area) => area.name.es));
 });
 
-test('R51 (S5, S7, S12, S13): the Turnero page shows the kiosk photo in its hero with no frame, the monitor in a television in how it works, and the desk and settings in windows', () => {
+test('R51 (S1, S6): the Turnero page is its parts in order, each named by its heading, and shows no callout or figures even when its data brings them', () => {
+  const page = projectPage('turnero');
+  const extra = { callout: { es: 'Otro texto', en: 'Another text' }, figures: [{ value: { es: '8', en: '8' }, label: { es: 'Otra cifra', en: 'Another figure' } }] };
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, { ...page, ...extra });
+    const [hero, ...parts] = document.querySelectorAll('main section:not(section section)');
+    assert.equal(document.getElementById(hero.getAttribute('aria-labelledby')).textContent, page.title[language]);
+    assert.ok(hero.contains(document.getElementById('totem')), 'the kiosk is in the hero');
+    assert.deepEqual(parts.map((part) => [part.id, document.getElementById(part.getAttribute('aria-labelledby')).textContent]),
+      [page.room, page.print, page.made, page.contact].map(({ id, title }) => [id, title[language]]));
+    assert.equal(document.querySelectorAll('main :is(.callout, .tag, .figures, .cards, .steps, .tv)').length, 0);
+    for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
+  }
+});
+
+test('R51 (S8, S11, S15, S19, S25): the Turnero page shows the kiosk photo once, with no frame and its six queues over it, L38 on the paper, F11 on the monitor and the settings as its only capture, in a window', () => {
   const { document } = setup('en', projectPage('turnero'));
-  const photo = document.querySelector('.tn-hero .tn-photo img');
-  assert.equal(photo.getAttribute('alt'), 'The copy centre kiosk with its six queues to choose from');
-  assert.equal(photo.closest('.android, .browser, .tv'), null);
-  const tv = document.querySelector('.tn-how .tn-monitor .tv');
-  assert.equal(tv.querySelector('.tv-panel > img').getAttribute('alt'), projectPage('turnero').capture.alt.en);
-  assert.equal(tv.querySelector('.tv-stand').getAttribute('aria-hidden'), 'true');
-  assert.deepEqual([...document.querySelectorAll('.tn-app .browser')].map((frame) => frame.querySelector('.bar').textContent.trim().split(/\s+/)[0]), ['Desk', 'Settings']);
-  assert.equal(document.querySelectorAll(`main img[src$="${panel('turnero').photos[0].split('/').pop()}"]`).length, 1, 'the kiosk photo shows once');
-  assert.deepEqual([document.querySelectorAll('.android').length, document.querySelectorAll('a[target="_blank"]').length], [0, 0]);
+  const images = [...document.querySelectorAll('main img')];
+  assert.deepEqual(images.map((image) => [image.getAttribute('src').split('/').pop(), image.getAttribute('alt')]), [
+    ['turnero-kiosk.webp', 'The CED copy centre kiosk, with its six queues'], ['turnero-config.webp', 'Settings for the queues the kiosk offers']
+  ]);
+  const [photo, settings] = images;
+  assert.equal(photo.closest('.android, .browser, .tv, button, a'), null);
+  assert.equal(settings.closest('.browser').querySelector('.bar').textContent.trim(), 'Settings');
+  assert.deepEqual([...document.querySelectorAll('#totem button')].map((queue) => queue.getAttribute('aria-label')),
+    ['Bookshop', 'Programmes', 'Copies', 'Book orders', 'Pregnancy, disability and teaching staff', 'Order pick-up'].map((queue) => `Take a ticket: ${queue}`));
+  assert.equal(document.querySelector('#totem .tn-number').textContent, 'L38');
+  assert.deepEqual([...document.querySelectorAll('#sala .tn-monitor dd')].map((node) => node.textContent), ['2', 'F11']);
+  assert.equal(document.querySelectorAll('a[target="_blank"]').length, 0);
 });
 
 test("R52 (S5, S8): the reiBOT page shows the panel's sample chat in its phone, in an aside, as its only capture; the eye is decorative", () => {

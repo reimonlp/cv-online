@@ -322,9 +322,10 @@ test('property: every project page has both languages in every text and, when it
       const figure = page.figures[page.id === 'menu' ? 1 : 0];
       assert.equal(figure.value.en, String(used.uses.length), page.id);
     }
-    // R50: Tareas Hogar's header has its two buttons in the rows of its start. R53: Curso Inicial's has no link, only the button of the division.
+    // R50: Tareas Hogar's header has its two buttons in the rows of its start. Two have no link there: Curso Inicial's, only the
+    // button of the division (R53), and Turnero's, only the queues of the kiosk (R51).
     const buttons = page.id === 'tareas-hogar' ? [page.start.minimum.action, page.start.first.action] : page.actions ?? [];
-    assert.equal(buttons.length > 0, page.id !== 'curso-inicial', page.id);
+    assert.equal(buttons.length > 0, !['curso-inicial', 'turnero'].includes(page.id), page.id);
     for (const action of [...buttons, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
 });
@@ -772,21 +773,22 @@ test('property: whatever is written, the published answer is one trimmed line of
   }
 });
 
-test('property: a project page holds sections, the moments of Mate, Tinta y Disparate, the parts of Tareas Hogar, those of Pyzza! or those of Curso Inicial, one and no other (R48, R50, R53, R55, R64)', () => {
+test('property: a project page holds sections, the moments of Mate, Tinta y Disparate, the parts of Tareas Hogar, those of Pyzza!, those of Curso Inicial or those of Turnero del CED, one and no other (R48, R50, R51, R53, R55, R64)', () => {
   const KINDS = {
     sections: ['sections'], moments: ['moments'],
     chore: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'], pizza: ['served', 'bill', 'prices', 'made'],
-    timetable: ['first', 'weekdays', 'months', 'modes', 'lecture', 'until', 'ask', 'month', 'subjects', 'room', 'grid', 'code', 'original']
+    timetable: ['first', 'weekdays', 'months', 'modes', 'lecture', 'until', 'ask', 'month', 'subjects', 'room', 'grid', 'code', 'original'],
+    queue: ['first', 'desk', 'kiosk', 'queues', 'ticket', 'room', 'print', 'made']
   };
-  const kindOf = { disparate: 'moments', 'tareas-hogar': 'chore', pyzza: 'pizza', 'curso-inicial': 'timetable' };
+  const kindOf = { disparate: 'moments', 'tareas-hogar': 'chore', pyzza: 'pizza', 'curso-inicial': 'timetable', turnero: 'queue' };
   const parts = [...new Set(Object.values(KINDS).flat())];
   for (const page of PAGES) {
     const kind = kindOf[page.id] ?? 'sections';
     assert.equal(hasSections(page), kind === 'sections', page.id);
     assert.deepEqual(parts.filter((key) => key in page).sort(), KINDS[kind].toSorted(), page.id);
-    for (const key of KINDS[kind]) assert.ok(Object.keys(page[key]).length > 0, `${page.id}: ${key}`);
+    for (const key of KINDS[kind]) assert.ok(page[key] > 0 || Object.keys(page[key]).length > 0, `${page.id}: ${key}`);
   }
-  for (const id of ['pyzza', 'curso-inicial']) assert.ok(!('figures' in projectPage(id)), `${id} has no figures`);
+  for (const id of ['pyzza', 'curso-inicial', 'turnero']) assert.ok(!('figures' in projectPage(id)), `${id} has no figures`);
 });
 
 // ---------- R50: the row of Tareas Hogar ----------

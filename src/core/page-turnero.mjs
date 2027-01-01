@@ -20,11 +20,11 @@ function turneroPage() {
     ...fromPanel(project),
     highlight: t('CED'),
     pitch: t(
-      'Fotocopias, librería, programas y encargues compartían una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
-      'Copies, books, course programmes and orders all shared one line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.'
+      'La fotocopiadora del Centro de Estudiantes de Derecho tenía una sola fila para todo. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
+      'The Law School Student Union copy centre had a single line for everything. I designed the queue system that replaced it, and got it running on the hardware already there.'
     ),
     // What the page shows on arrival; ui/room works out the rest.
-    first: roomOf(OPENING, 0),
+    first: roomOf(OPENING),
     desk: DESK,
     kiosk: {
       id: 'totem',

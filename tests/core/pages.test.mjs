@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
+import { deskQueueName } from '../../src/core/page-parts.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { sectionsOf } from './sections.mjs';
 
@@ -425,63 +426,165 @@ test('R50 (S20, S21, S22): the technologies are names, the same in both language
 // ---------- R51: the Turnero del CED page ----------
 
 const turnero = projectPage('turnero');
-const turneroPart = (id) => turnero.sections.find((item) => item.id === id);
 
-test('R51 (S4–S8, S13, S15, S19, S63): the hero follows the panel with its four facts, the monitor is the page\'s television, and it jumps to the screens; the panel links the page', () => {
+test('R51 (S1, S7): the hero follows the panel, with the title, the description and the way back of the page; the pitch spells CED out; the panel links the page', () => {
   const home = panel('turnero');
   assert.deepEqual([turnero.title, turnero.eyebrow, turnero.chapter], [home.title, home.eyebrow, 'unlp']);
+  assert.deepEqual([turnero.title, turnero.eyebrow, turnero.highlight], [both('Turnero del CED', 'CED queue system'), both('UNLP · CED · 2023'), both('CED')]);
   assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev', 'CED queue system — reimon.dev'));
-  assert.equal(turnero.back.href, '../#turnero');
-  assert.deepEqual(turnero.actions.map((action) => action.href), ['#contacto', '#app-title']);
-  assert.deepEqual(turnero.capture, {
-    src: 'assets/site/turnero-monitor.webp',
-    alt: both('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'),
-    frame: 'tv'
-  });
-  assert.ok(onlyOnThePage(turnero.capture.src), 'the monitor lives on this page, not on the panel');
-  assert.deepEqual(turnero.figures.map(({ value, label }) => [value.es, label.en]), [
-    ['3', 'apps: kiosk, service desk and monitor'],
-    ['+5', 'service desks calling at the same time'],
-    ['6', 'queues on the kiosk, one of them for priority service'],
-    ['5 s', 'between updates of the monitor']
-  ]);
+  assert.deepEqual(turnero.description, both(
+    'Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso.',
+    'CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.'
+  ));
+  assert.deepEqual(turnero.back, { href: '../#turnero', label: both('← Volver al portfolio', '← Back to the portfolio') });
+  assert.deepEqual(turnero.pitch, both(
+    'La fotocopiadora del Centro de Estudiantes de Derecho tenía una sola fila para todo. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
+    'The Law School Student Union copy centre had a single line for everything. I designed the queue system that replaced it, and got it running on the hardware already there.'
+  ));
   assert.deepEqual(home.page, { href: 'turnero/', label: both('Ver las pantallas →', 'See the screens →') });
   assert.equal(home.link, undefined);
 });
 
-test('R51 (S6, S16): five sections in order, each named without its number', () => {
-  assert.deepEqual(turnero.sections.map((item) => item.id), ['problem', 'advisor', 'app', 'safety', 'stack']);
-  assert.deepEqual(turnero.sections.map((item) => sectionName(item)), [
-    both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Las pantallas', 'The screens'),
-    both('El ticket', 'The ticket'), both('Con qué está hecho', 'What it is built with')
+test('R51, R48 (S38): its data is what every page takes from its panel and its eleven parts, with no sections, figures or actions', () => {
+  const HEADER = ['id', 'documentTitle', 'description', 'back', 'chapter', 'eyebrow', 'title', 'highlight'];
+  const PARTS = ['pitch', 'first', 'desk', 'kiosk', 'queues', 'ticket', 'room', 'print', 'made', 'capture', 'contact'];
+  assert.deepEqual(Object.keys(turnero).sort(), [...HEADER, ...PARTS].sort());
+});
+
+test('R51 (S2, S7, S8): the kiosk is the one photo of the panel, described here, with what to do and the name of its buttons', () => {
+  assert.deepEqual(panel('turnero').photos, ['assets/site/turnero-kiosk.webp'], 'one photo of the kiosk, the same on the panel and on the page');
+  assert.deepEqual(turnero.kiosk, {
+    id: 'totem',
+    ask: both('El tótem de la foto funciona: tocá una cola y sacá tu turno.', 'The kiosk in the photo works: touch a queue and take your ticket.'),
+    photo: { src: 'assets/site/turnero-kiosk.webp', alt: both('El tótem de la fotocopiadora del CED, con sus seis colas', 'The CED copy centre kiosk, with its six queues') },
+    take: both('Sacar turno: {queue}', 'Take a ticket: {queue}')
+  });
+});
+
+test('R51 (S10, S28): the six queues in the kiosk\'s order, each with its full name and, where it differs, its short one; the name of a desk button begins with what it shows and goes on with the full one', () => {
+  assert.deepEqual(Object.entries(turnero.queues), [
+    ['L', { name: both('Librería', 'Bookshop') }],
+    ['P', { name: both('Programas', 'Programmes') }],
+    ['F', { name: both('Fotocopias', 'Copies') }],
+    ['E', { name: both('Encargues de libros', 'Book orders'), short: both('Encargues', 'Orders') }],
+    ['A', { name: both('Embarazadas, personas con discapacidad y profesores', 'Pregnancy, disability and teaching staff'), short: both('Prioridad', 'Priority') }],
+    ['R', { name: both('Retiro de pedidos', 'Order pick-up'), short: both('Retiros', 'Pick-up') }]
+  ]);
+  assert.deepEqual(Object.keys(turnero.queues).map((letter) => deskQueueName(turnero.queues, letter)), [
+    both('L Librería', 'L Bookshop'), both('P Programas', 'P Programmes'), both('F Fotocopias', 'F Copies'),
+    both('E Encargues, Encargues de libros', 'E Orders, Book orders'),
+    both('A Prioridad, Embarazadas, personas con discapacidad y profesores', 'A Priority, Pregnancy, disability and teaching staff'),
+    both('R Retiros, Retiro de pedidos', 'R Pick-up, Order pick-up')
   ]);
 });
 
-test('R51 (S19, S20): every section is called as a ticket, "Turno" / "Ticket" from the page data, numbered by its place', () => {
-  assert.deepEqual(turnero.call, both('Turno', 'Ticket'));
-  assert.deepEqual(turnero.sections.map((item) => sectionCall(turnero, item)), ['T01', 'T02', 'T03', 'T04', 'T05'].map((number) => ({ word: both('Turno', 'Ticket'), number })));
-  assert.equal(sectionCall(turnero, { id: 'contact' }), undefined, 'the contact is no section and has no call');
-  for (const item of PAGES.filter((one) => one.id !== 'turnero')) assert.equal(sectionCall(item, sectionsOf(item)[0]), undefined, item.id);
+test('R51 (S11, S21): it opens on the room of the arrival, at desk 3', () => {
+  const { first } = turnero;
+  assert.equal(turnero.desk, 3);
+  assert.deepEqual([first.printed.name, first.next.name, first.next.minutes, first.monitor.current.name, first.attends.join(), first.mine], ['L38', 'F12', 9, 'F11', 'P,F', undefined]);
 });
 
-test('R51 (S5, S11–S14, S64): four steps, the kiosk photo of the panel described for the hero, the desk and settings in windows, and four ticket steps', () => {
-  const { photos } = panel('turnero');
-  assert.deepEqual(photos, ['assets/site/turnero-kiosk.webp'], 'one photo of the kiosk, the same on the panel and on the page');
-  assert.deepEqual(turneroPart('advisor').steps.map((step) => step.lead.es), ['Sacar turno.', 'Esperar sentado.', 'Llamar.', 'Ajustar.']);
-  assert.deepEqual(turneroPart('advisor').capture, { src: photos[0], alt: both('El tótem de la fotocopiadora con las seis colas para elegir', 'The copy centre kiosk with its six queues to choose from'), frame: 'photo' });
-  assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [src, frame, caption]), [
-    ['assets/site/turnero-puesto.webp', 'window', both('Puesto · cola', 'Desk · queue')],
-    ['assets/site/turnero-config.webp', 'window', both('Configuración', 'Settings')]
+test('R51 (S15, S16): what the paper says, what stands beside it with a ticket and without one, and where a ticket stands', () => {
+  assert.deepEqual(turnero.ticket, {
+    logo: both('Fotocopiadora del CED', 'CED copy centre'),
+    last: both('El último número que salió', 'The last number issued'),
+    invite: both('El próximo puede ser el tuyo.', 'The next one can be yours.'),
+    mine: both('Tu turno es {ticket}', 'Your ticket is {ticket}'),
+    ahead: {
+      none: both('Sos el próximo en {queue}.', 'You are next in {queue}.'),
+      one: both('Hay 1 persona antes que vos en {queue}.', 'There is 1 person ahead of you in {queue}.'),
+      many: both('Hay {ahead} personas antes que vos en {queue}.', 'There are {ahead} people ahead of you in {queue}.')
+    },
+    called: both('Te toca: pasá al puesto {desk}.', "It's your turn: go to desk {desk}."),
+    toRoom: { href: '#sala', label: both('Pasar a la sala ↓', 'Go to the waiting room ↓') }
+  });
+});
+
+test('R51 (S18–S20, S28): the room, its monitor, the visitor\'s paper before a ticket and what is said of a call', () => {
+  const { counter, ...room } = turnero.room;
+  assert.deepEqual(room, {
+    id: 'sala',
+    title: both('Ahora atendé vos', 'Now run the desk'),
+    lead: both(
+      'Elegí qué colas atiende tu puesto y llamá. El sistema trae a quien llegó primero entre esas colas, y la sala se entera por el monitor.',
+      'Choose which queues your desk takes, then call. The system brings whoever arrived first among those queues, and the room finds out from the monitor.'
+    ),
+    monitor: {
+      label: both('Monitor de la sala', 'Waiting-room monitor'),
+      head: both('Fotocopiadora del CED', 'CED copy centre'),
+      desk: both('Puesto', 'Desk'),
+      ticket: both('Turno', 'Ticket'),
+      previous: both('Turnos previos', 'Previous tickets'),
+      average: both('Demora promedio', 'Average wait'),
+      notice: both('Por favor, retire número para su atención', 'Please take a number to be served')
+    },
+    none: both('Todavía no sacaste turno.', 'You have no ticket yet.'),
+    toKiosk: { href: '#totem', label: both('Volver al tótem ↑', 'Back to the kiosk ↑') },
+    said: both('Turno {ticket}, puesto {desk}.', 'Ticket {ticket}, desk {desk}.')
+  });
+});
+
+test('R51 (S21–S23): the desk, its two buttons, the four lines of who is next and its list', () => {
+  assert.deepEqual(turnero.room.counter, {
+    title: both('Puesto {desk}', 'Desk {desk}'),
+    attends: both('Colas que atiende', 'Queues it takes'),
+    call: both('Llamar al siguiente', 'Call the next one'),
+    again: both('Repetir', 'Repeat'),
+    next: both('Sigue {ticket}, esperando hace {minutes} min', '{ticket} is next, {minutes} min waiting'),
+    justNow: both('Sigue {ticket}, recién llegado', '{ticket} is next, just arrived'),
+    nobody: both('Nadie espera en estas colas. Sumá otra.', 'Nobody is waiting in these queues. Add another.'),
+    list: both('En espera, por orden de llegada', 'Waiting, in order of arrival'),
+    columns: { ticket: both('Turno', 'Ticket'), queue: both('Cola', 'Queue'), wait: both('Espera', 'Wait') },
+    minutes: both('{minutes} min'),
+    you: both('vos', 'you'),
+    more: both('y {count} más', 'and {count} more'),
+    empty: both('No queda nadie esperando.', 'Nobody is left waiting.')
+  });
+});
+
+test('R51 (S24): the way of the number, four stops in order, the bridge and the paper inside the container', () => {
+  const { stops, ...print } = turnero.print;
+  assert.deepEqual(print, {
+    id: 'impresora',
+    title: both('Una impresora que solo hablaba con un Ubuntu viejo', 'A printer that only spoke to an old Ubuntu'),
+    lead: both(
+      'La impresora térmica solo tenía driver para una versión antigua de Ubuntu. En lugar de atar todo el sistema a esa máquina, encerré el driver en un contenedor y le puse adelante un puente en Java. Este es el camino de {ticket}:',
+      'The thermal printer only had a driver for an old Ubuntu release. Instead of tying the whole system to that machine, I sealed the driver in a container and put a Java bridge in front of it. This is the way {ticket} went:'
+    ),
+    container: both('Contenedor Docker con el Ubuntu viejo', 'Docker container with the old Ubuntu')
+  });
+  assert.deepEqual(Object.values(stops).map(({ title, text }) => [title, text]), [
+    [both('El tótem', 'The kiosk'), both('Manda la cola elegida.', 'It sends the chosen queue.')],
+    [both('MySQL'), both('Le suma uno al último número de esa cola.', 'It adds one to the last number of that queue.')],
+    [both('El puente en Java', 'The Java bridge'), both('Recibe el número y le habla al driver.', 'It receives the number and talks to the driver.')],
+    [both('El papel', 'The paper'), both('Logo, fecha, número en grande y corte.', 'Logo, date, the number in large type, and the cut.')]
   ]);
-  for (const { src } of turneroPart('app').screens) assert.ok(onlyOnThePage(src), `${src} left the panel`);
-  assert.deepEqual(turneroPart('app').screens.map((screen) => screen.title.es), ['Puesto de atención', 'Configuración']);
-  assert.deepEqual(turneroPart('safety').cuts.map((cut) => cut.title.es), ['El tótem pide el turno', 'La base lo numera', 'El puente lo imprime', 'Sale el ticket']);
 });
 
-test('R51 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links a repository', () => {
-  assert.deepEqual(turneroPart('stack').chips.map((chip) => chip.es), ['React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu']);
-  assert.deepEqual(turnero.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#turnero']);
-  assert.doesNotMatch(JSON.stringify(turnero), /github|https?:/i);
+test('R51 (S25, S40): who runs the queues, the seven technologies and the settings capture, the only one left, in a window', () => {
+  assert.deepEqual([turnero.made.id, turnero.made.title], ['configuracion', both('Las colas las maneja el CED', 'The CED runs its own queues')]);
+  assert.deepEqual(turnero.made.texts, [
+    both('Qué colas ofrece el tótem, con qué letra, en qué orden y qué avisos rota el monitor: todo se cambia desde la configuración, sin tocar código.',
+      'Which queues the kiosk offers, with which letter, in which order, and which notices the monitor rotates: all of it changes from the settings, without touching code.'),
+    both('Tótem, puestos y monitor son aplicaciones web sobre una misma API. Cada puesto entra con su usuario, y el monitor pregunta cada cinco segundos a quién se llamó.',
+      'Kiosk, desks and monitor are web apps on one API. Each desk signs in with its own user, and the monitor asks every five seconds who has been called.')
+  ]);
+  assert.deepEqual(turnero.made.chips, ['React', 'Vite', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker'].map((name) => both(name)));
+  assert.deepEqual(turnero.capture, {
+    src: 'assets/site/turnero-config.webp', alt: both('Configuración de las colas que ofrece el tótem', 'Settings for the queues the kiosk offers'),
+    caption: both('Configuración', 'Settings'), frame: 'window'
+  });
+  assert.ok(onlyOnThePage(turnero.capture.src), 'the settings live on this page, not on the panel');
+});
+
+test('R51 (S1, S26): its links are the two ways back, the mail and its two jumps; nothing names or links a repository', () => {
+  const links = (node) => (node && typeof node === 'object' ? [...(typeof node.href === 'string' ? [node.href] : []), ...Object.values(node).flatMap(links)] : []);
+  assert.deepEqual(links(turnero).sort(), ['#sala', '#totem', '../#turnero', '../#turnero', `mailto:${PROFILE.email}`].sort());
+  assert.deepEqual([turnero.contact.id, turnero.contact.title, turnero.contact.text], ['contacto',
+    both('¿Tu atención al público todavía depende de una fila?', 'Does your front desk still depend on a line?'),
+    both('Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.', 'I can design the system and get it running on the hardware you already have.')]);
+  assert.deepEqual(turnero.contact.actions.map(({ label }) => label), [both(PROFILE.email), both('Volver al portfolio', 'Back to the portfolio')]);
+  assert.doesNotMatch(JSON.stringify(turnero), /github|reimonlp|https?:/i);
 });
 
 // ---------- R52: the reiBOT page ----------

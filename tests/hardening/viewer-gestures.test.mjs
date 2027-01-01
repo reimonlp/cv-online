@@ -14,7 +14,7 @@ const fromCentre = (x, y) => ({ x: x - BOX.left - BOX.width / 2, y: y - BOX.top 
 function viewer({ caption = 'Panel caption' } = {}) {
   const figcaption = caption === null ? '' : `<figcaption>${caption}</figcaption>`;
   const dom = new JSDOM(`<!doctype html><html lang="en"><body><figure>
-    <button data-role="zoom"><img src="assets/site/turnero-monitor.webp" alt="Panel alt"></button>${figcaption}
+    <button data-role="zoom"><img src="assets/site/turnero-config.webp" alt="Panel alt"></button>${figcaption}
   </figure></body></html>`);
   const { window } = dom;
   const { document } = window;
