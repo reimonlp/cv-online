@@ -297,20 +297,25 @@ export function projectSteps(h: Helpers): {
     }
   };
 
-  const entrances = (page: Subject): StepDefinition[] => [
+  const entrances = (page: Subject): StepDefinition[] => {
+    // With scripts off or held, the built page as it arrives: with no script run, or with its module still to run.
+    const arrive = (w: World, language: 'es' | 'en') => {
+      if (w.scriptsOff || w.moduleHeld) Object.assign(w, builtView(w, page.id, language));
+      else w.openPage(page.id);
+    };
+    return [
     { pattern: /^I open the <page> project page$/, run: (w) => w.openPage(page.id) },
-    { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(page.id); } },
+    { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); arrive(w, 'es'); } },
     { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => {
       w.storage.set(STORAGE_KEYS.language, languageCode(name));
-      // The built page as it arrives: with no script run, or with its module still to run.
-      if (w.scriptsOff || w.moduleHeld) Object.assign(w, builtView(w, page.id, languageCode(name)));
-      else w.openPage(page.id);
+      arrive(w, languageCode(name));
     } },
     { pattern: /^I activate the back link of the <page> project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },
     { pattern: /^the <page> project page is open in the same tab$/, run: (w) => {
       if (w.kind !== 'page' || idOf(w) !== page.id) fail(`This tab is at ${w.dom.window.location.href}`);
     } }
-  ];
+    ];
+  };
   // The texts of a page's data as the page shows them: the name lines carry no number (R52, R55).
   const ownPairs = (id: string) => (pageStrings(projectPage(id)) as Record<Language, string>[])
     .map((pair) => ({ es: withoutNumber(pair.es), en: withoutNumber(pair.en) }));

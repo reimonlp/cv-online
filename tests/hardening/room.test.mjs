@@ -156,7 +156,7 @@ describe('a ticket of Turnero', () => {
   });
 
   test('below the screen, it brings the page down just enough to read it and what is said beside it (R51, R21)', async () => {
-    for (const [place, to] of [[{ number: 600, words: 600 }, undefined], [{ number: 640.4, words: 590 }, 41], [{ number: 560, words: 612 }, 12]]) {
+    for (const [place, to] of [[{ number: 600, words: 600 }, undefined], [{ number: 600.4, words: 600 }, 1], [{ number: 640.4, words: 590 }, 41], [{ number: 560, words: 612 }, 12]]) {
       const visit = await open(place);
       visit.take('F');
       expect(visit.scrolled).toEqual(to ? [{ top: to, behavior: 'smooth' }] : []);
@@ -222,6 +222,10 @@ describe('the ways back to Turnero', () => {
     const visit = await open();
     for (let count = 0; count < 5; count += 1) visit.translate();
     expect([vi.getTimerCount(), visit.listening.pageshow.size, visit.listening.visibilitychange.size]).toEqual([1, 1, 1]);
+    // Nor does a drawing that was left answer the next change.
+    const removed = vi.spyOn(visit.document, 'removeEventListener');
+    visit.translate();
+    expect(removed.mock.calls.filter(([type]) => type === 'visibilitychange')).toHaveLength(1);
   });
 
   test('back to the page as the browser kept it, everything is as found and the time counts again (R51)', async () => {
@@ -238,5 +242,62 @@ describe('the ways back to Turnero', () => {
     expect([visit.minutes(), vi.getTimerCount()]).toEqual([after(1), 1]);
     visit.take('F');
     expect(visit.read().paper).toBe('F14');
+  });
+});
+
+describe('the room of Turnero as it is drawn', () => {
+  test('only a ticket of three digits is set smaller (R51)', async () => {
+    const visit = await open();
+    const paper = () => [visit.read().paper, visit.document.querySelector('.tn-number').classList.contains('is-long')];
+    for (let count = 0; count < 86; count += 1) visit.take('F');
+    expect(paper()).toEqual(['F99', false]);
+    visit.take('F');
+    expect(paper()).toEqual(['F100', true]);
+  });
+
+  test('the jump to the room comes with the ticket, beside its paper (R51)', async () => {
+    const visit = await open();
+    const jumps = () => visit.all('.tn-turn a').map((link) => link.getAttribute('href'));
+    expect(jumps()).toEqual([]);
+    visit.take('F');
+    expect(jumps()).toEqual(['#sala']);
+  });
+
+  test('the list marks the visitor\'s row and no other, and says how many it does not show only when there are some (R51)', async () => {
+    const visit = await open();
+    const marks = () => [visit.all('.tn-waiting tr.is-mine th').map((cell) => cell.textContent), visit.all('.tn-waiting mark').map((mark) => mark.textContent)];
+    const more = () => visit.all('.tn-more').map((line) => line.textContent);
+    expect([marks(), more()]).toEqual([[[], []], []]);
+    visit.take('F');
+    expect([marks(), more()]).toEqual([[['F14'], ['vos']], []]);
+    visit.take('L');
+    expect([marks(), more()]).toEqual([[['L39'], ['vos']], ['y 1 más']]);
+    // Only the visitor's row says more than the name of its queue.
+    expect(visit.all('.tn-waiting tbody td:first-of-type').map((cell) => cell.textContent)).toEqual(['Fotocopias', 'Librería', 'Programas', 'Fotocopias', 'Retiros', 'Librería', 'Librería vos']);
+  });
+
+  test('the list stands while one waits, and goes with the last (R51)', async () => {
+    const visit = await open();
+    visit.attend('L', 'R');
+    const list = () => [visit.all('.tn-waiting table').length, visit.all('.tn-waiting tbody tr').length];
+    visit.call(5);
+    expect(list()).toEqual([1, 1]);
+    visit.call();
+    expect([list(), visit.all('.tn-waiting p').map((line) => line.textContent)]).toEqual([[0, 0], ['No queda nadie esperando.']]);
+  });
+
+  test('the way of the number adds one to the one before it (R51)', async () => {
+    const visit = await open();
+    const sum = () => visit.text('.tn-path .is-base span');
+    expect(sum()).toBe('37 + 1');
+    visit.take('F');
+    expect(sum()).toBe('13 + 1');
+  });
+
+  test('a queue of the kiosk has its name written over the photo in English, and not in Spanish (R51)', async () => {
+    for (const [language, subtitles] of [['es', []], ['en', ['Bookshop', 'Programmes', 'Copies', 'Book orders', 'Pregnancy, disability and teaching staff', 'Order pick-up']]]) {
+      const visit = await open({ language });
+      expect(visit.all('[data-queue] span').map((name) => name.textContent)).toEqual(subtitles);
+    }
   });
 });

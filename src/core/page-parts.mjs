@@ -66,7 +66,7 @@ export const openRow = (chore, step, language) => ({
 });
 
 // R51: a queue of Turnero in short, { es, en }: its short name, or its name where that is short enough.
-export const queueShortName = ({ name, short }) => short ?? name;
+export const queueShortName = ({ name, short = name }) => short;
 
 // R51 (Turnero readers): the accessible name of a queue's button at Turnero's desk, { es, en }: the letter and the short name, as
 // the button shows them, and the full one after them where it differs. Here, and not with the rules of the queue, because the

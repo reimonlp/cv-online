@@ -694,11 +694,13 @@ export function turneroSteps(h: Helpers): StepDefinition[] {
     step(`the ${P} has (not scrolled|gone down just enough to show the ticket|gone down just enough to show the ticket at once|<scrolled>)`, (w, scrolled) => {
       const { top, asked } = session(w);
       if (scrolled === 'not scrolled') { if (top !== 0) fail(`The page moved the window to ${top}`); return; }
+      const atOnce = scrolled === 'gone down just enough to show the ticket at once';
+      if (!atOnce && scrolled !== 'gone down just enough to show the ticket') fail(`Unknown scroll "${scrolled}"`);
       const where = placed.get(w.document) ?? fail('No place was given to the ticket');
       const needed = Math.max(PLACES[where].number[1], PLACES[where].words[1]);
       if (needed <= 0) fail('The ticket is whole in view: there is nowhere to go');
       if (top < needed || top > needed + 32) fail(`The page went ${top}px down, and ${needed}px shows the ticket`);
-      if (!scrolled.endsWith(' at once')) return;
+      if (!atOnce) return;
       for (const first of asked) {
         const behaviour = typeof first === 'object' && first ? (first as ScrollToOptions).behavior : undefined;
         if (behaviour === 'smooth' || (behaviour !== 'instant' && sheetValue(w, w.document.documentElement, 'scroll-behavior') === 'smooth')) fail('The scroll glides');
