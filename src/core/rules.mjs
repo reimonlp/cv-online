@@ -58,7 +58,8 @@ export const IMAGES = {
   // The kiosk seen from the front: the photo, enlarged from a 720px original, with its tilt and its perspective straightened.
   // Phones draw it wider than the 333px promised here: so three pixels per point ask for 999px and take the 1000px copy, with no visible loss (R51).
   'turnero-kiosk.webp': { width: 1560, height: 1350, variants: [1000], sizes: '(max-width: 719px) 333px, (max-width: 959px) 108vw, 83vw' },
-  'turnero-config.webp': { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP },
+  // The queues' settings, framed in the page's window: across the page, and in the wider of two columns from 960px (R51).
+  'turnero-config.webp': { width: 2560, height: 1440, variants: [640], sizes: '(max-width: 959px) calc(100vw - 42px), (max-width: 1319px) calc((100vw - 120px) * .614 - 2px), 735px' },
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
   // R57: the Menú phone captures, and the desktop calendar framed in the page's month section
   ...named(['menu-recetas', 'menu-receta', 'menu-dia'], { width: 780, height: 1560, variants: [480], sizes: '(max-width: 959px) 130px, 220px' }),

@@ -62,7 +62,8 @@ for (const file of browserFiles) {
 }
 
 // What the visitor types in Mate, Tinta y Disparate's live answer (R64) or in Curso Inicial's field (R53), does in Tareas
-// Hogar's chore (R50) or moves in Pyzza!'s menu (R55) belongs to that page alone, and is neither stored nor sent.
+// Hogar's chore (R50) or in Turnero's room (R51), or moves in Pyzza!'s menu (R55) belongs to that page alone, and is neither
+// stored nor sent.
 for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar'], ['prices', 'pyzza'], ['month', 'curso-inicial'], ['room', 'turnero']]) {
   const own = `${uiDir}/${name}.mjs`;
   for (const file of browserFiles) {
@@ -74,8 +75,8 @@ for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar'], [
   if (keeps) throw new Error(`${own} uses ${keeps[1]}: what the visitor does there is neither stored nor sent`);
 }
 
-// The rules of the row, the costing and the timetable reach the browser with what uses them: the layouts, which every project
-// page loads, do not import them. The costing and the timetable also work out the data of their pages.
+// The rules of the row, the costing, the timetable and the queue reach the browser with what uses them: the layouts, which every
+// project page loads, do not import them. All but the row's also work out the data of their pages.
 for (const [rules, own] of [['chore', 'chore'], ['costing', 'prices'], ['timetable', 'month'], ['queue', 'room']]) {
   for (const file of browserFiles.filter((name) => name !== `${uiDir}/${own}.mjs`)) {
     if (new RegExp(`from '[^']*/core/${rules}\\.mjs'`).test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports core/${rules}.mjs: it loads with ui/${own}.mjs alone`);

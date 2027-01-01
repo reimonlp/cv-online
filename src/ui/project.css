@@ -187,11 +187,7 @@ body.menu {
 .still.wide { width: 100%; margin: 28px 0 0; container-type: inline-size; }
 .views .browser { container-type: normal; }
 .views figure { container-type: inline-size; }
-/* The flat television: a thin black bezel around a 16:9 panel, on a low stand. */
-.tv { position: relative; padding-bottom: 22px; }
-.tv-panel { overflow: hidden; padding: 1.4%; border: 1px solid #2a2a2e; border-radius: 10px; background: linear-gradient(#141417, #070708); box-shadow: 0 30px 60px #000b, inset 0 0 0 1px #ffffff0d; }
-.tv-panel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
-.tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
+/* A desk screen bare, with no window around it. */
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
 .cinema .views li { grid-template-columns: minmax(0, 1fr); }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
@@ -910,7 +906,7 @@ body.turnero {
   color: var(--text);
 }
 .turnero :focus-visible, .turnero .btn:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ground); }
-.turnero .topbar { padding-inline: 20px; background: linear-gradient(#120812 60%, #12081200); }
+.turnero .topbar { padding-inline: 20px; background: var(--ground); }
 .turnero .topbar .back { color: var(--text); font: 600 16px var(--font); }
 .turnero .topbar .back:hover { color: var(--c); }
 .turnero .topbar [data-role="language-toggle"] { border-color: #ffffff80; background: #1208128c; color: var(--text); }
@@ -936,14 +932,15 @@ body.turnero {
 .project .tn-ask { margin: 14px 0 16px; color: var(--c); font-size: 17px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .tn-photo { --from: 556; --to: 1205; position: relative; height: calc((var(--to) - var(--from)) * var(--u)); overflow: hidden; }
 .tn-photo img, .tn-queues { position: absolute; }
-.tn-photo img { top: calc(var(--from) * -1 * var(--u)); right: var(--right); width: calc(1560 * var(--u)); max-width: none; height: auto; }
+.tn-photo img { top: calc(var(--from) * -1 * var(--u)); right: var(--right); width: calc(1560 * var(--u)); max-width: none; height: auto; aspect-ratio: 1560 / 1350; }
 .tn-photo { --right: calc(-1 * clamp(0px, 360 * var(--u) - max(0px, (100vw - 430px) * .66), 360 * var(--u))); }
 .tn-queues { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); top: calc((607 - var(--from)) * var(--u)); right: calc(var(--right) + 159 * var(--u)); width: calc(943 * var(--u)); height: calc(506 * var(--u)); }
 .tn-queues button { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: 600 12px/1 var(--font); text-align: left; cursor: pointer; }
-.tn-queues button:disabled { cursor: default; }
+.turnero main button:is(:disabled, [aria-disabled="true"]) { cursor: default; }
 .tn-queues button:not(:disabled):hover { background: #ffb91c24; box-shadow: inset 0 0 0 2px var(--c); }
 .turnero .tn-queues button:focus-visible { outline-offset: -3px; box-shadow: none; background: #ffb91c24; }
-.tn-queues .is-taken { background: #ffb91c38; box-shadow: inset 0 0 0 2px var(--c); }
+.turnero .tn-queues button.is-taken { background: #ffb91c38; }
+.tn-queues .is-taken { box-shadow: inset 0 0 0 2px var(--c); }
 /* The photo speaks Spanish: in English each queue is subtitled. */
 .tn-queues span { position: absolute; left: calc(137 * var(--u)); bottom: 3px; color: #ffdc8f; text-shadow: 0 0 4px #000, 0 0 2px #000; white-space: nowrap; }
 
@@ -955,6 +952,8 @@ body.turnero {
 .project .tn-paper p { margin: 0; color: inherit; font-size: 12px; text-wrap: balance; line-height: 1.5; }
 .tn-paper [data-role="printed-at"] { min-height: 3em; }
 .project .tn-paper .tn-number { margin-top: 6px; font: 900 62px/1 var(--font); letter-spacing: -.02em; }
+/* Three digits are smaller and take the same room, on the paper and on the monitor: nothing under them moves. */
+.project .tn-paper .is-long { font-size: 52px; line-height: 62px; }
 .tn-turn { align-self: center; padding-top: 18px; }
 .project .tn-turn p { margin: 0; color: var(--text); font-size: 16px; line-height: 1.4; }
 .project .tn-turn .tn-yours { margin-bottom: 4px; color: #fff; font-size: 20px; font-weight: 800; line-height: 1.15; }
@@ -963,17 +962,18 @@ body.turnero {
 .tn-room { padding-block: clamp(56px, 6vw, 88px); background: #240a14; }
 .tn-floor { display: grid; gap: 20px; margin-top: 28px; }
 .tn-wall { min-width: 0; container-type: inline-size; }
-.tn-monitor { display: grid; overflow: hidden; border: 8px solid #060305; border-radius: 10px; background: var(--wine); box-shadow: 0 24px 50px #0009; text-align: center; }
+.tn-monitor { display: grid; overflow: hidden; border: 8px solid #060305; border-radius: 10px; background: var(--wine); box-shadow: 0 24px 50px #0009; text-align: center; text-transform: uppercase; }
 .tn-now { display: grid; gap: 14px; padding: 18px 14px 16px; }
-.project .tn-sign { margin: 0; color: #fff; font-size: clamp(17px, 3.4cqw, 34px); font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+.project .tn-sign { margin: 0; color: #fff; font-size: clamp(17px, 3.4cqw, 34px); font-weight: 800; line-height: 1.1; }
 .tn-sign em { font-style: normal; color: var(--c); }
-.tn-now dl { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; margin: 0; }
-.tn-now dt { color: var(--c); font-size: clamp(20px, 5cqw, 46px); font-weight: 900; line-height: 1.15; text-transform: uppercase; }
-.tn-now dd { margin: 0; padding-top: .1em; border-radius: 8px; background: #e6e6e6; box-shadow: 3px 3px 5px #0008; color: #120c0e; font-size: clamp(76px, 18cqw, 170px); font-weight: 900; line-height: 1.12; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tn-now dl { --digits: clamp(76px, 18cqw, 170px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 14px; margin: 0; }
+.tn-now dt { color: var(--c); font-size: clamp(20px, 5cqw, 46px); font-weight: 900; line-height: 1.15; }
+.tn-now dd { margin: 0; padding-top: calc(.1 * var(--digits)); border-radius: 8px; background: #e6e6e6; box-shadow: 3px 3px 5px #0008; color: #120c0e; font-size: var(--digits); font-weight: 900; line-height: calc(1.12 * var(--digits)); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .tn-now .is-ticket { color: var(--red); }
+.tn-now .is-long { font-size: clamp(54px, 14cqw, 132px); }
 .project .tn-notice { margin: 0; padding: .55em 1em .45em; border-radius: 999px; background: #641c3c; color: var(--c); font-size: clamp(14px, 2.4cqw, 23px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .tn-before { padding: 14px 12px 12px; border-radius: 18px 18px 0 0; background: #e6e6e6; color: #2b2226; }
-.tn-before h3 { color: #641c3c; font-size: 17px; font-weight: 900; line-height: 1.1; text-transform: uppercase; }
+.tn-before h3 { color: #641c3c; font-size: 17px; font-weight: 900; line-height: 1.1; }
 .tn-before ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 10px 0; padding: 0; list-style: none; }
 .tn-before li { display: grid; gap: 2px; }
 .tn-before li + li { border-left: 1px solid #0003; }
@@ -994,7 +994,7 @@ body.turnero {
 .tn-desk :focus-visible { outline-color: #7a1030 !important; box-shadow: none !important; }
 .tn-desk fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 6px 14px 0; border: 0; }
 .tn-desk legend { padding: 12px 0 0; font-size: 15px; font-weight: 700; }
-.tn-desk fieldset button { display: flex; align-items: center; gap: 7px; min-width: 44px; height: 46px; padding: 4px 8px 0; border: 1.5px solid #79686f; border-radius: 6px; background: #fff; color: #4a3b41; font: 600 14px/1.1 var(--font); cursor: pointer; }
+.tn-desk fieldset button { display: flex; align-items: center; gap: 7px; min-width: 44px; min-height: 46px; padding: 4px 8px 0; border: 1.5px solid #79686f; border-radius: 6px; background: #fff; color: #4a3b41; font: 600 14px/1.1 var(--font); cursor: pointer; }
 .tn-desk fieldset b { font-size: 22px; font-weight: 900; line-height: 1; }
 .tn-desk fieldset small { font-size: 14px; letter-spacing: -.01em; }
 .tn-desk fieldset [aria-pressed="true"] { border-color: var(--wine); background: var(--wine); color: #fff; }
@@ -1002,7 +1002,8 @@ body.turnero {
 .project .tn-calls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 14px 0; }
 .turnero .tn-desk .btn { border-radius: 8px; }
 .turnero .tn-desk .btn:not(.outline) { min-height: 56px; background: var(--c); font-size: 19px; }
-.turnero .tn-desk .btn:not(.outline):disabled { background: #ddd5d8; color: #5d4f55; cursor: default; }
+.turnero .tn-desk .btn[aria-disabled="true"] { background: #ddd5d8; color: #5d4f55; }
+.turnero .tn-desk .btn:is(:disabled, [aria-disabled="true"]) { box-shadow: none; }
 .turnero .tn-desk .btn.outline { border-color: #79686f; background: none; color: #4a1424; }
 .turnero .tn-desk .btn.outline:not(:disabled):hover { background: #490e2012; }
 .tn-waiting { padding: 10px 14px 14px; }
@@ -1017,7 +1018,7 @@ body.turnero {
 .tn-waiting td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .tn-waiting .is-other { color: #6b5c62; }
 .tn-waiting .is-other th { font-weight: 500; }
-.tn-waiting .is-mine { background: #ffb91c4d; color: #221a1d; }
+.tn-waiting .is-mine { background: #ffb91c4d; }
 .tn-waiting mark { padding: 3px 7px 1px; border-radius: 4px; background: var(--wine); color: #fff; font-size: 13px; font-weight: 700; }
 
 /* The way to the paper: a strip of the roll, cut into its four stops. */
@@ -1049,8 +1050,42 @@ body.turnero {
 .turnero .cta h2 { margin-inline: auto; }
 .turnero .cta > p { margin-top: 16px; color: var(--text); font-size: 19px; }
 
-/* The longest name takes the whole width of the narrowest phones. */
-@media (max-width: 345px) { .tn-photo { --right: calc(-366 * var(--u)); } }
+/* Where a queue's name does not fit beside its letter on the desk's buttons, it goes under it. */
+@media (max-width: 479px) {
+  .tn-desk fieldset button { flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; padding-inline: 2px; }
+  .tn-before ol:has(.is-long) b { font-size: 19px; line-height: 24px; }
+}
+@media (min-width: 960px) and (max-width: 1199px) { .tn-desk fieldset button { flex-direction: column; justify-content: center; gap: 1px; min-height: 52px; padding-inline: 2px; } }
+/* A short phone: the room for the sixth queue comes out of what separates the texts and of the photo above the first one. */
+@media (max-width: 719px) and (max-height: 663px) {
+  .turnero .kicker { margin-bottom: 4px; }
+  .project.turnero .pitch { margin-top: 8px; }
+  .project .tn-ask { margin-block: 8px; }
+  .tn-photo { --from: 592; }
+}
+/* What a ticket says of itself takes more lines here than the paper is tall: its room is kept, so a ticket moves nothing below. */
+@media (max-width: 399px) {
+  .tn-printer { min-height: 180px; }
+  /* The word over the number of the desk, in every one of the five: some fit in a line and some do not. */
+  .tn-before li small { display: block; }
+}
+@media (max-width: 369px) {
+  .tn-printer { min-height: 203px; }
+  .project .tn-status { min-height: 73px; }
+}
+/* The narrowest phones: the longest name of the kiosk takes the whole width. */
+@media (max-width: 345px) {
+  .tn-photo { --right: calc(-366 * var(--u)); }
+  .tn-printer { gap: 10px; margin-inline: 12px; }
+  .tn-desk fieldset { padding-inline: 10px; }
+  .tn-desk fieldset small { font-size: 13px; }
+  .tn-now dl { --digits: 68px; }
+  .tn-now .is-long { font-size: 50px; }
+  .tn-before { padding-inline: 8px; }
+  .tn-before li small { font-size: 12px; }
+  .tn-before li b { font-size: 22px; }
+  .tn-before ol:has(.is-long) b { font-size: 18px; line-height: 22px; }
+}
 @media (min-width: 720px) and (max-width: 1099px) {
   .tn-card { max-width: none; }
   .room-page h1 { font-size: min(84px, 10.8vw); white-space: nowrap; }
@@ -1096,13 +1131,15 @@ body.turnero {
   .project.turnero .pitch { max-width: 26em; margin-top: 24px; font-size: clamp(17.5px, 1.35vw, 21px); line-height: 1.5; }
   .project .tn-ask { margin-top: 22px; font-size: 20px; }
   .tn-photo { --from: 268; --to: 1350; --right: 0px; }
-  .tn-photo img { mask: linear-gradient(90deg, #0000 2%, #000 24%), linear-gradient(#000 calc(100% - 180 * var(--u)), #0000); mask-composite: intersect; }
+  /* It fades under the top bar, above the kiosk's title, and at its foot. */
+  .tn-photo img { mask: linear-gradient(90deg, #0000 2%, #000 24%), linear-gradient(#0000 calc(268 * var(--u) + 62px), #000 calc(268 * var(--u) + 84px) calc(100% - 180 * var(--u)), #0000); mask-composite: intersect; }
   .tn-printer { width: calc(942 * var(--u)); margin: calc(-150 * var(--u)) calc(159 * var(--u)) 0 auto; gap: 28px; }
   .tn-slot, .tn-slot::before { width: 232px; }
   .tn-paper { width: 204px; padding: 22px 10px 24px; }
   .project .tn-paper p { font-size: 12.5px; }
   .tn-paper [data-role="printed-at"] { min-height: 1.5em; }
   .project .tn-paper .tn-number { font-size: 84px; }
+  .project .tn-paper .is-long { font-size: 80px; line-height: 84px; }
   .tn-turn { width: auto; }
   .project .tn-turn .tn-yours { font-size: 26px; }
   .project .tn-turn p { font-size: 18px; }

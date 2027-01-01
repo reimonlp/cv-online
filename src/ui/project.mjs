@@ -2,7 +2,7 @@
 // layout of its own. The case diagram is the panel's own markup, so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { ROOT } from '../core/addresses.mjs';
-import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
+import { codeParts, deskQueueName, openRow, sectionName } from '../core/page-parts.mjs';
 import { panel, pesos } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -34,7 +34,7 @@ const actions = (document, items, language) =>
 const PHONE_WIDTH = '250px';
 const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
-// A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
+// A desktop capture sits in the site's window frame, titled by its caption (R43), or bare; a photo sits on its own.
 const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
 const HERO_SCREEN_WIDTH = '(min-width: 960px) 884px, 100vw';
 const VIEW_WIDTH = '(min-width: 960px) 184px, 118px';
@@ -42,10 +42,7 @@ const still = (document, capture, language, extra = {}) => {
   if (capture.frame === 'window') return h(document, 'div', { class: 'browser' },
     windowBar(document, capture.caption[language]),
     image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
-  // The waiting-room monitor as the flat 16:9 television it ran on; a desk screen bare, with no window around it.
-  if (capture.frame === 'tv') return h(document, 'div', { class: 'tv' },
-    h(document, 'div', { class: 'tv-panel' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE)),
-    h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
+  // A desk screen bare, with no window around it.
   if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
   // reiBOT's sample conversation, the panel's own, in the site's phone (R46).
   if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
@@ -53,7 +50,7 @@ const still = (document, capture, language, extra = {}) => {
 };
 // The app's screens side by side: a phone among them is smaller than one on its own.
 const smallPhone = (document, capture, language) => still(document, capture, language, capture.frame ? {} : { sizes: VIEW_WIDTH });
-const stillClass = (capture) => (['window', 'tv', 'screen'].includes(capture.frame) ? 'still wide' : 'still');
+const stillClass = (capture) => (['window', 'screen'].includes(capture.frame) ? 'still wide' : 'still');
 
 // The page's `h1`, with its highlighted word in the accent when it names one.
 const headline = (document, page, language) =>
@@ -700,11 +697,14 @@ const mineSaid = (page, mine, language) => {
   return filled(ticket.ahead[line][language], { ahead: mine.ahead, queue: shortQueue(page, mine.queue, language) });
 };
 
+// A number of three digits, as F100, is set smaller where two fill the room there is.
+const ticketClass = (base, { name }) => [base, name.length > 3 && 'is-long'].filter(Boolean).join(' ') || undefined;
+
 // The paper as the printer leaves it: the logo, the date and time, and the number. Its date is written by ui/room, which has a clock.
-const roomTicket = (document, page, { printed }, language, printedAt = '') => h(document, 'div', { class: 'tn-paper', 'data-part': 'ticket' },
+const roomTicket = (document, page, { printed }, language) => h(document, 'div', { class: 'tn-paper', 'data-part': 'ticket' },
   h(document, 'p', {}, page.ticket.logo[language]),
-  h(document, 'p', { 'data-role': 'printed-at' }, printedAt),
-  h(document, 'p', { class: 'tn-number' }, printed.name));
+  h(document, 'p', { 'data-role': 'printed-at' }),
+  h(document, 'p', { class: ticketClass('tn-number', printed) }, printed.name));
 
 const roomTurn = (document, page, { mine }, language) => h(document, 'div', { class: 'tn-turn', 'data-part': 'turn' },
   h(document, 'p', { class: 'tn-yours' }, mine ? filled(page.ticket.mine[language], { ticket: mine.name }) : page.ticket.last[language]),
@@ -718,12 +718,12 @@ function roomMonitor(document, page, { monitor: { current, previous, average } }
       h(document, 'p', { class: 'tn-sign' }, emphasised(document, words.head[language], page.highlight[language])),
       h(document, 'dl', {},
         h(document, 'div', {}, h(document, 'dt', {}, words.desk[language]), h(document, 'dd', {}, String(current.desk))),
-        h(document, 'div', {}, h(document, 'dt', {}, words.ticket[language]), h(document, 'dd', { class: 'is-ticket' }, current.name))),
+        h(document, 'div', {}, h(document, 'dt', {}, words.ticket[language]), h(document, 'dd', { class: ticketClass('is-ticket', current) }, current.name))),
       h(document, 'p', { class: 'tn-notice' }, words.notice[language])),
     h(document, 'div', { class: 'tn-before' },
       h(document, 'h3', {}, words.previous[language]),
       h(document, 'ol', {}, previous.map((ticket) => h(document, 'li', {},
-        h(document, 'span', {}, h(document, 'small', {}, words.desk[language], ' '), String(ticket.desk)), ' ', h(document, 'b', {}, ticket.name)))),
+        h(document, 'span', {}, h(document, 'small', {}, words.desk[language], ' '), String(ticket.desk)), ' ', h(document, 'b', { class: ticketClass('', ticket) }, ticket.name)))),
       h(document, 'p', {}, words.average[language], ' ', h(document, 'b', {}, filled(page.room.counter.minutes[language], { minutes: average })))));
 }
 
@@ -732,28 +732,21 @@ const roomStatus = (document, page, { mine }, language) => h(document, 'p', { cl
   h(document, 'span', {}, mine ? mineSaid(page, mine, language) : page.room.none[language]), ' ',
   !mine && link(document, page.room.toKiosk, language, { class: 'tn-jump' }));
 
-const nextSaid = ({ room: { counter } }, { next, waiting }, language) => {
-  if (!next) return counter.nobody[language];
-  const { minutes } = waiting.find(({ name }) => name === next.name);
-  return filled((minutes ? counter.next : counter.justNow)[language], { ticket: next.name, minutes });
-};
-// The longest list the desk shows; the rest is counted.
-const LISTED = 7;
-function roomWaiting(document, page, sheet, language) {
+// The line under the desk's buttons says who is next, or why nobody is, and describes the call button; the list follows while
+// somebody waits. Time rewrites that line and the last column (ui/room).
+const NEXT_LINE = 'puesto-sigue';
+function roomWaiting(document, page, { next, line, waiting, more }, language) {
   const { counter } = page.room;
-  const { waiting } = sheet;
-  const rest = waiting.length - LISTED;
   return h(document, 'div', { class: 'tn-waiting', 'data-part': 'waiting' },
-    h(document, 'p', { class: 'tn-next' }, nextSaid(page, sheet, language)),
-    waiting.length ? h(document, 'table', {},
+    h(document, 'p', { class: 'tn-next', id: NEXT_LINE }, filled(counter[line][language], { ticket: next?.name, minutes: next?.minutes })),
+    waiting.length > 0 && h(document, 'table', {},
       h(document, 'caption', {}, counter.list[language]),
       h(document, 'thead', {}, h(document, 'tr', {}, ['ticket', 'queue', 'wait'].map((column) => h(document, 'th', { scope: 'col' }, counter.columns[column][language])))),
-      h(document, 'tbody', {}, waiting.slice(0, LISTED).map((ticket) => h(document, 'tr', { class: [ticket.served ? 'is-served' : 'is-other', ticket.mine && 'is-mine'].filter(Boolean).join(' ') },
+      h(document, 'tbody', {}, waiting.map((ticket) => h(document, 'tr', { class: [ticket.served ? 'is-served' : 'is-other', ticket.mine && 'is-mine'].filter(Boolean).join(' ') },
         h(document, 'th', { scope: 'row' }, ticket.name),
         h(document, 'td', {}, shortQueue(page, ticket.queue, language), ticket.mine && ' ', ticket.mine && h(document, 'mark', {}, counter.you[language])),
-        h(document, 'td', {}, filled(counter.minutes[language], { minutes: ticket.minutes }))))))
-      : h(document, 'p', {}, counter.empty[language]),
-    rest > 0 && h(document, 'p', { class: 'tn-more' }, filled(counter.more[language], { count: rest })));
+        h(document, 'td', {}, filled(counter.minutes[language], { minutes: ticket.minutes })))))),
+    more > 0 && h(document, 'p', { class: 'tn-more' }, filled(counter.more[language], { count: more })));
 }
 
 // The way of the ticket in view: what each stop hands to the next one, as it is.
@@ -788,10 +781,10 @@ const roomCounter = (document, page, language) => {
     h(document, 'h3', { id: 'puesto-title' }, filled(counter.title[language], { desk: page.desk })),
     h(document, 'fieldset', {}, h(document, 'legend', {}, counter.attends[language]),
       Object.keys(page.queues).map((letter) => h(document, 'button', {
-        type: 'button', disabled: true, 'data-attend': letter, 'aria-pressed': String(page.first.attends.includes(letter)), 'aria-label': queueName(page, letter, language)
+        type: 'button', disabled: true, 'data-attend': letter, 'aria-pressed': String(page.first.attends.includes(letter)), 'aria-label': deskQueueName(page.queues, letter)[language]
       }, h(document, 'b', {}, letter), h(document, 'small', {}, shortQueue(page, letter, language))))),
     h(document, 'p', { class: 'tn-calls' },
-      h(document, 'button', { type: 'button', class: 'btn', disabled: true, 'data-role': 'call' }, counter.call[language]),
+      h(document, 'button', { type: 'button', class: 'btn', disabled: true, 'data-role': 'call', 'aria-describedby': NEXT_LINE }, counter.call[language]),
       h(document, 'button', { type: 'button', class: 'btn outline', disabled: true, 'data-role': 'again' }, counter.again[language])),
     roomWaiting(document, page, page.first, language));
 };
@@ -822,7 +815,7 @@ function turneroLayout(document, page, language) {
           h(document, 'h2', { id: `${made.id}-title` }, made.title[language]),
           made.texts.map((text) => h(document, 'p', { class: 'tn-lead' }, text[language])),
           h(document, 'p', { class: 'tn-with' }, made.chips.map((chip) => chip[language]).join(' · '))),
-        h(document, 'figure', {}, still(document, page.capture, language, { sizes: '(min-width: 960px) 58vw, 100vw' })))),
+        h(document, 'figure', {}, still(document, page.capture, language, { sizes: imageEntry(page.capture.src).sizes })))),
     contact(document, page.contact, language)
   ];
 }
